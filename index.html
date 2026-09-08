@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,7 +26,8 @@
     <meta name="twitter:description" content="Portfólio de Pedro Henrique Netto dos Santos — Analista de Infraestrutura, DevOps e Automação." />
     <meta name="twitter:image" content="https://nettotech.com.br/assets/marble-bust.png" />
 
-    <meta name="theme-color" content="#1a1714" />
+    <!-- Cor de fundo do tema terminal (--bg em terminal.css) -->
+    <meta name="theme-color" content="#100e0c" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico" />
@@ -63,15 +64,28 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
 
-    <!-- Cloudflare Turnstile (anti-bot) — explicit render -->
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-
-    <!-- model-viewer (3D bust, when .glb is available) -->
+    <!-- model-viewer: EntryCard só usa o busto 3D se este custom element
+         carregar E assets/marble-bust.glb existir; senão cai no PNG. -->
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 
-    <link rel="stylesheet" href="styles.css" />
+    <!-- Tema aplicado antes da primeira pintura: sem isto a página
+         pinta escura e pisca para o claro depois que o React monta. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("nettotech_theme");
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute("content", t === "light" ? "#f4f0e8" : "#100e0c");
+          }
+        } catch (e) { /* navegação privada: segue no padrão escuro */ }
+      })();
+    </script>
+
+    <link rel="stylesheet" href="terminal.css" />
   </head>
   <body>
     <div id="root"></div>
@@ -82,11 +96,14 @@
     <!-- Babel Standalone para compilar JSX em tempo real -->
     <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
 
-    <!-- Componentes (ordem importa: hero define Icon/Nav/Hero usados pelos demais) -->
-    <script type="text/babel" src="hero.jsx"></script>
-    <script type="text/babel" src="sections-core.jsx"></script>
-    <script type="text/babel" src="sections-extra.jsx"></script>
-    <script type="text/babel" src="matchnetto.jsx"></script>
-    <script type="text/babel" src="app.jsx"></script>
+    <!-- Dados do grafo de competências: script comum, roda antes dos text/babel -->
+    <script src="term-skills-data.js"></script>
+
+    <!-- Ordem importa: term-core define SecHead/Ext consumidos pelos demais -->
+    <script type="text/babel" src="term-core.jsx"></script>
+    <script type="text/babel" src="term-sections.jsx"></script>
+    <script type="text/babel" src="term-graph.jsx"></script>
+    <script type="text/babel" src="term-extra.jsx"></script>
+    <script type="text/babel" src="term-app.jsx"></script>
   </body>
 </html>
