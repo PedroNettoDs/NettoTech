@@ -1,4 +1,4 @@
-/* global React, ReactDOM, TopBar, MetaBar, EntryCard, Hobbies, Projects, Skills, Certs, Experience, Education, Contact, BUILD_DATE, CONFIG, Boot, LimiteErro, Relatorio */
+/* global React, ReactDOM, TopBar, MetaBar, EntryCard, Hobbies, Projects, Skills, Certs, Posts, Experience, Education, Contact, BUILD_DATE, CONFIG, Boot, LimiteErro, Relatorio */
 
 const Footer = () => (
   <footer className="foot">
@@ -29,6 +29,9 @@ const App = () => (
     <LimiteErro area="barra de status"><MetaBar /></LimiteErro>
     <main>
       <Secao area="perfil"><EntryCard /></Secao>
+      {/* A ordem aqui precisa casar com a ordem da aba `secao`: o
+          scrollspy percorre SECTIONS assumindo que é a ordem do DOM. */}
+      <Secao area="posts"><Posts /></Secao>
       <Secao area="hobbie"><Hobbies /></Secao>
       <Secao area="projeto"><Projects /></Secao>
       <Secao area="competencia"><Skills /></Secao>

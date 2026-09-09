@@ -50,7 +50,7 @@
       "sameAs": [
         "https://linkedin.com/in/pedronettods",
         "https://github.com/PedroNettoDs",
-        "https://wiki.nettotech.com.br"
+        "https://nettotecnologias.blogspot.com"
       ],
       "knowsAbout": [
         "Python", "Linux", "Docker", "AWS", "CI/CD",
@@ -115,6 +115,12 @@
     <script src="vendor/xlsx.mini.min.js"></script>
     <script src="conteudo-md.js"></script>
     <script src="conteudo-loader.js"></script>
+    <!-- Posts do blog: JSONP (o feed do Blogspot não manda CORS).
+         Encadeado na planilha, para `blog_url` e `posts_total` valerem. -->
+    <script src="posts-blog.js"></script>
+    <!-- Fundo animado. Desliga em prefers-reduced-motion e pela
+         chave `fundo_animado` da planilha. -->
+    <script src="matrix-bg.js"></script>
 
     <!-- Ordem importa: term-core define SecHead/Ext consumidos pelos demais -->
     <script type="text/babel" src="term-core.jsx"></script>

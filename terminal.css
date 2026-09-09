@@ -44,6 +44,13 @@
 html{scroll-behavior:smooth;scroll-padding-top:56px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.65 var(--mono);letter-spacing:0;text-wrap:pretty}
 
+/* Chuva de caracteres no fundo (matrix-bg.js cria o canvas).
+   z-index 0 e o conteúdo em 1: `z-index:-1` ficaria ATRÁS do fundo
+   do body e sumiria. #root posicionado cria um contexto de empilhamento
+   próprio, então a topbar (60) e o modal (9999) seguem valendo lá dentro. */
+#chuva{position:fixed;inset:0;z-index:0;pointer-events:none;display:block}
+#root{position:relative;z-index:1}
+
 /* Scanlines: repeating-linear-gradient com hard-stops = padrão, não gradiente.
    Fica em ::after do body p/ não criar nó extra no DOM. */
 body::after{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;background:repeating-linear-gradient(0deg,var(--scan) 0 1px,transparent 1px 3px)}
@@ -338,6 +345,35 @@ a.badge88:hover b,a.badge88:hover,a.badge88:focus-visible b,a.badge88:focus-visi
 .boot{min-height:60vh;display:flex;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--ink-dim)}
 .boot .p{color:var(--acc-2)}
 
+/* ---------- Carrossel de posts ----------
+   Rolagem NATIVA com scroll-snap. As setas só chamam scrollBy(): não há
+   slider reimplementado, então arrastar, trackpad, teclado e leitor de
+   tela funcionam sem código nosso, e os 6 cards ficam sempre no DOM. */
+.carrossel-topo{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:11.5px;color:var(--ink-dim)}
+.carrossel-nav{display:flex;gap:4px;margin-left:auto}
+.carrossel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px}
+/* 32% + gap deixa o 4º card espiar na borda: é o que sinaliza que há
+   mais à direita, sem precisar de texto explicando. */
+.carrossel>.proj{flex:0 0 clamp(268px,32%,352px);scroll-snap-align:start}
+.carrossel:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* Card estreito: com flex-wrap a data ora cabia ao lado do título, ora
+   descia — cada card com um alinhamento. Em grade ela fica sempre na
+   própria linha, e os 6 cards batem entre si. */
+.carrossel .proj-top{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:baseline}
+.carrossel .proj-top h3{grid-column:2}
+.carrossel .proj-top .tagx{grid-column:2;margin-left:0;justify-self:start}
+.zbtn:disabled{opacity:.35;cursor:not-allowed}
+.zbtn:disabled:hover{background:var(--bg);border-color:var(--line-2);color:var(--ink-dim)}
+a.more{display:inline-block}          /* .more só existia como <button> */
+/* O bloco global de reduced-motion zera transition e animation, mas NÃO
+   scroll-behavior — sem esta regra as setas rolariam animado. */
+@media (prefers-reduced-motion:reduce){.carrossel{scroll-behavior:auto}}
+
+/* Estado de carregamento de seção (posts vêm de fora e demoram) */
+.carregando{margin:0 0 14px;font-size:13px;color:var(--ink-dim)}
+.vazio{margin:0;font-size:13px;color:var(--ink-dim)}
+.carregando .p{color:var(--acc-2)}
+
 /* ---------- Aviso de conteúdo (falha escopada por seção) ----------
    Tinta apagada e não vermelho: é informação para o autor, não alarme
    para o visitante. Some sozinho quando a aba volta a carregar. */
@@ -375,6 +411,7 @@ a.badge88:hover b,a.badge88:hover,a.badge88:focus-visible b,a.badge88:focus-visi
   .entry-side>.bust-wrap{width:100%}
   .ln{grid-template-columns:2.8ch 1fr;gap:8px}
   .proj-top .tagx{margin-left:0}
+  .carrossel>.proj{flex-basis:84%}
   .graph-canvas{height:300px}
   .sk-row{grid-template-columns:auto 1fr}
   .sk-lvl{grid-column:2}

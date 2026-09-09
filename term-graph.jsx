@@ -2,7 +2,7 @@
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
 // =========================================================
-// [04] COMPETÊNCIAS — grafo de conhecimento
+// COMPETÊNCIAS — grafo de conhecimento
 //
 // Por que simulação escrita à mão em vez de d3-force:
 // são ~53 nós, então a repulsão O(n²) custa ~1.4k pares por
@@ -602,7 +602,7 @@ const Skills = () => {
   return (
     <section className="sec" id="competencias" aria-labelledby="competencias-h">
       <div className="wrap">
-        <SecHead n={4} id="competencias" />
+        <SecHead id="competencias" />
         <AvisoConteudo area={["competencia", "categoria", "nivel"]} />
 
         <div className="sk-toolbar">

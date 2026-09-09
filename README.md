@@ -21,6 +21,7 @@ ordem em que aparecem na página**.
 | aba | o que alimenta |
 |---|---|
 | `perfil` | os dois textos do cartão de entrada (`sobre` e `resumo`) |
+| `secao` (linha `posts`) | título e nota da seção de posts — o **conteúdo** vem do blog, não daqui |
 | `hobbie` | a árvore `~/hobbies` |
 | `projeto` | os cards de projeto |
 | `competencia` | os nós do grafo de competências |
@@ -62,6 +63,50 @@ literal e um aviso surge na seção — nada some.
 - **Coluna `ordem`** — opcional, só onde a ordem importa. Se preenchida, ordena por
   ela; se vazia, usa a ordem das linhas. Existe como proteção caso você clique em
   "Classificar" sem querer.
+
+### A seção `posts` é a exceção
+
+As postagens vêm do **blog**, não da planilha — aparecem sozinhas quando você publica,
+sem deploy. O feed do Blogspot não envia cabeçalho CORS, então o navegador não pode
+buscá-lo com `fetch()`; a saída é JSONP (`alt=json-in-script`), que funciona porque
+`<script>` não passa por CORS.
+
+A planilha controla **como** a seção aparece, não o que ela mostra:
+
+A seção é um **carrossel**: os 6 posts mais recentes, do mais novo ao mais antigo,
+com link para o blog no fim. A faixa usa rolagem nativa com encaixe (`scroll-snap`) —
+arrastar no celular, trackpad, teclado e leitor de tela funcionam sem código nosso, e
+os 6 cards ficam no DOM mesmo fora da vista.
+
+| chave em `config` | |
+|---|---|
+| `blog_url` | endereço do blog — a seção, o botão e a badge do cartão de entrada |
+| `posts_total` | quantos posts o carrossel mostra (6 ≈ 19 KB no feed) |
+
+Usa o feed `default` (com `content`), não o `summary`: o `summary` do Blogger vem com
+palavras coladas na fronteira dos blocos (`…um ChecksumÉ um código…`) porque ele tira
+as tags sem pôr espaço. Custa mais — 6 posts ≈ 19 KB gzip contra 5 KB — em troca de
+trecho legível. Se o peso incomodar, baixe `posts_total`.
+
+Se o blog não responder, **só essa seção** mostra um aviso com link direto; o resto da
+página segue normal.
+
+### O fundo animado
+
+Colunas de `█` e `░` escorrendo atrás de todo o conteúdo, e a cada ~14 s o wordmark
+NETTO atravessa a tela de cima a baixo. É decoração: um `<canvas>` fixo em `z-index:0`,
+com o conteúdo em `z-index:1`, sem captura de clique e fora da árvore de acessibilidade.
+
+Desliga em dois casos, sem você fazer nada:
+
+- **`prefers-reduced-motion: reduce`** — não anima devagar, simplesmente não entra no
+  DOM;
+- **aba em segundo plano** — não gasta bateria desenhando o que ninguém vê.
+
+Roda a ~20 fps de propósito (chuva de matriz é chunky; 60 fps triplicaria o custo sem
+mudar nada) e lê as cores do CSS a cada quadro, então o tema claro acompanha sozinho.
+
+Para desligar de vez, ponha `nao` na chave **`fundo_animado`** da aba `config`.
 
 ### Conferir se ficou tudo certo
 
@@ -107,7 +152,7 @@ O loader **sempre** define todos os globais, mesmo em falha total — array vazi
 nunca ausente. Os erros viajam num canal separado (`window.Conteudo.erros`), jamais
 no lugar do dado. Consequências:
 
-- A planilha fora do ar não deixa a página em branco: as 8 seções renderizam, cada
+- A planilha fora do ar não deixa a página em branco: as 9 seções renderizam, cada
   uma com seu aviso.
 - Um erro numa aba afeta só a seção daquela aba.
 - Cada seção ainda é envolvida por um *error boundary*, porque o React 18 desmonta a
@@ -125,6 +170,8 @@ no lugar do dado. Consequências:
 | `conteudo.xlsx` | **o conteúdo do site** |
 | `conteudo-loader.js` | busca, valida e publica o conteúdo (esquema declarativo, uma entrada por aba) |
 | `conteudo-md.js` | interpretador da marcação |
+| `posts-blog.js` | busca as postagens do Blogspot por JSONP e ordena por data |
+| `matrix-bg.js` | chuva de caracteres no fundo, com o wordmark NETTO descendo |
 | `term-core.jsx` | barra de topo, tema, cartão de entrada, hobbies, infraestrutura de erro |
 | `term-sections.jsx` | projetos e certificados |
 | `term-graph.jsx` | grafo de competências (simulação de forças + canvas) |
@@ -205,6 +252,13 @@ Coisas que já morderam e estão documentadas no código, para não morderem de 
   varia entre navegadores. Por isso o array de meses é fixo.
 - **Nada de lookbehind em regex** (`(?<=…)`). Safari < 16.4 não suporta, e um literal
   de regex inválido é erro de *parse*: o arquivo inteiro deixa de carregar.
+- **A data do post também derrapa de fuso.** O `published` do feed traz o fuso do
+  blog (`…-07:00`); formatar com `new Date()` mostra o dia seguinte para quem está a
+  leste de UTC. O código fatia o prefixo `AAAA-MM-DD` — a data certa é a do blog.
+- **O número de cada seção é derivado**, não escrito no código: vem da posição da
+  linha na aba `secao`. Reordenar seções é reordenar linhas. Mas a ordem em `<main>`
+  (`term-app.jsx`) continua sendo código, e o scrollspy assume que as duas batem — se
+  divergirem, o realce da nav gruda na seção errada sem erro nenhum.
 - **Se você reintroduzir um `const` para um dado de conteúdo**, ele sombreia o global
   que o loader preencheu — a planilha é lida, ninguém usa, e o conteúdo velho renderiza
   sem nenhum erro. Os identificadores de conteúdo (`PROJECTS`, `SKILL_NODES`, …) são

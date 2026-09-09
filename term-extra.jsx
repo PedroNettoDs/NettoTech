@@ -2,7 +2,7 @@
 const { useState, useEffect, useRef, useCallback } = React;
 
 // =========================================================
-// [06] EXPERIÊNCIAS
+// EXPERIÊNCIAS
 // Logos jpeg trocadas por iniciais em caixa 1px — foto colorida
 // destoava da paleta e cada logo era um request a mais.
 // =========================================================
@@ -22,7 +22,7 @@ const Experience = () => {
   return (
     <section className="sec" id="experiencia" aria-labelledby="experiencia-h">
       <div className="wrap">
-        <SecHead n={6} id="experiencia" />
+        <SecHead id="experiencia" />
         <AvisoConteudo area="experiencia" />
         <div className="exp-list">
           {visible.map((e, i) => (
@@ -66,12 +66,12 @@ const Experience = () => {
 };
 
 // =========================================================
-// [07] EDUCAÇÃO — sem a subseção "Plataformas de aprendizado"
+// EDUCAÇÃO — sem a subseção "Plataformas de aprendizado"
 // =========================================================
 const Education = () => (
   <section className="sec" id="educacao" aria-labelledby="educacao-h">
     <div className="wrap">
-      <SecHead n={7} id="educacao" />
+      <SecHead id="educacao" />
       <AvisoConteudo area="educacao" />
       <div className="edu">
         {EDUCACAO.map(p => (
@@ -115,7 +115,7 @@ const Education = () => (
 const Contact = () => (
   <section className="sec" id="contato" aria-labelledby="contato-h">
     <div className="wrap">
-      <SecHead n={8} id="contato" title="contato" />
+      <SecHead id="contato" />
       <div className="panel">
         <div className="panel-hd"><span className="dot on"></span><span>canais abertos</span></div>
         <div className="panel-bd">

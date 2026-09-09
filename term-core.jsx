@@ -141,14 +141,26 @@ const MetaBar = () => {
   );
 };
 
+// O número da seção é a POSIÇÃO dela na aba `secao` da planilha, não
+// um literal no código. Antes eram 7 literais espalhados por 4 arquivos:
+// inserir uma seção no meio exigia renumerar todos, e esquecer um não
+// dava erro nenhum. Agora reordenar linhas na planilha basta.
+const numeroDaSecao = (id) => {
+  const lista = typeof SECTIONS !== "undefined" ? SECTIONS : [];
+  const i = lista.findIndex(s => s.id === id);
+  return i >= 0 ? i + 1 : null;
+};
+const rotuloDoIndice = (n) => (n === null || n === undefined ? "--" : String(n).padStart(2, "0"));
+
 const SecHead = ({ n, title, note, id }) => {
   const sec = (typeof SECOES !== "undefined" && SECOES[id]) || {};
   title = title || sec.titulo || id;
   note = note === undefined ? sec.nota : note;
+  const num = n === undefined ? numeroDaSecao(id) : n;
   return (
     <>
       <div className="sechead">
-        <span className="idx">[{String(n).padStart(2, "0")}]</span>
+        <span className="idx">[{rotuloDoIndice(num)}]</span>
         <h2 id={`${id}-h`}>{title}</h2>
         <span className="rule" aria-hidden="true"></span>
         <span className="rule-end" aria-hidden="true">┤</span>
@@ -159,7 +171,7 @@ const SecHead = ({ n, title, note, id }) => {
 };
 
 // =========================================================
-// [01] CARD DE ENTRADA
+// CARTÃO DE ENTRADA (perfil)
 // =========================================================
 const EntryCard = () => {
   const [tab, setTab] = useState("sobre");
@@ -209,7 +221,7 @@ const EntryCard = () => {
     <section className="sec" id="sobre" style={{ paddingTop: 30 }} aria-labelledby="sobre-h">
       <div className="wrap">
         <div className="sechead">
-          <span className="idx">[01]</span>
+          <span className="idx">[{rotuloDoIndice(numeroDaSecao("sobre"))}]</span>
           <h2 id="sobre-h">{(SECOES.sobre || {}).titulo || "perfil"}</h2>
           <span className="rule" aria-hidden="true"></span>
           <span className="rule-end" aria-hidden="true">┤</span>
@@ -248,8 +260,8 @@ const EntryCard = () => {
               <a className="btn" href={CV_URL} target="_blank" rel="noopener noreferrer">
                 <span className="g" aria-hidden="true">[◱]</span> visualizar cv
               </a>
-              <a className="btn" href={CONFIG.wiki_url} target="_blank" rel="noopener noreferrer">
-                <span className="g" aria-hidden="true">[≡]</span> wiki
+              <a className="btn" href={CONFIG.blog_url} target="_blank" rel="noopener noreferrer">
+                <span className="g" aria-hidden="true">[≡]</span> blog
               </a>
               <button type="button" className="btn" onClick={() => window.__openMatchNetto ? window.__openMatchNetto() : window.open("https://github.com/PedroNettoDs/MatchNetto", "_blank", "noopener")}>
                 <span className="g" aria-hidden="true">[✦]</span> avaliar perfil
@@ -286,7 +298,7 @@ const EntryCard = () => {
             <div className="badges">
               <span className="badge88 g"><b>LINUX</b>powered</span>
               <span className="badge88 a"><b>PYTHON</b>automated</span>
-              <a className="badge88" href={CONFIG.wiki_url} target="_blank" rel="noopener noreferrer"><b>WIKI</b>nettotech</a>
+              <a className="badge88" href={CONFIG.blog_url} target="_blank" rel="noopener noreferrer"><b>BLOG</b>nettotech</a>
               <a className="badge88" href={CONFIG.github_url} target="_blank" rel="noopener noreferrer"><b>GITHUB</b>pedronettods</a>
               <span className="badge88"><b>NO</b>dark patterns</span>
               <span className="badge88 g"><b>1024×768</b>best viewed</span>
@@ -299,7 +311,7 @@ const EntryCard = () => {
 };
 
 // =========================================================
-// [02] HOBBIES — árvore de diretórios, tom pessoal
+// HOBBIES — árvore de diretórios, tom pessoal
 // =========================================================
 // HOBBIES vem de conteudo.xlsx (aba "hobbie"), preenchido por
 // conteudo-loader.js antes do primeiro render. Sem `const` aqui de
@@ -308,7 +320,7 @@ const EntryCard = () => {
 const Hobbies = () => (
   <section className="sec" id="hobbies" aria-labelledby="hobbies-h">
     <div className="wrap">
-      <SecHead n={2} id="hobbies" />
+      <SecHead id="hobbies" />
       <AvisoConteudo area="hobbie" />
       <div className="panel">
         <div className="panel-hd"><span className="dot on"></span><span>~/hobbies</span><span className="mono-dim" style={{ marginLeft: "auto" }}>{HOBBIES.length} dirs</span></div>
@@ -444,4 +456,5 @@ const Relatorio = () => {
 };
 
 Object.assign(window, { TopBar, MetaBar, SecHead, EntryCard, Hobbies, Ext, BUILD_DATE, Relatorio,
-  ThemeToggle, useTheme, applyTheme, getTheme, Boot, AvisoConteudo, LimiteErro });
+  ThemeToggle, useTheme, applyTheme, getTheme, Boot, AvisoConteudo, LimiteErro,
+  numeroDaSecao, rotuloDoIndice });
