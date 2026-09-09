@@ -12,3 +12,8 @@ package-lock.json
 plan.md
 .assetsignore
 assets/favicon.zip
+
+# locks temporários de LibreOffice/Excel (conteudo.xlsx)
+~$*
+.~lock.*#
+README.md

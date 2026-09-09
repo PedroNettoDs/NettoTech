@@ -1,4 +1,4 @@
-/* global React, SecHead, useTheme, CATS, LEVELS, SKILL_NODES, SKILL_EDGES */
+/* global React, SecHead, useTheme, AvisoConteudo, CONFIG, CATS, LEVELS, SKILL_NODES, SKILL_EDGES */
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
 // =========================================================
@@ -14,6 +14,12 @@ const { useState, useEffect, useRef, useMemo, useCallback } = React;
 // seriam ~170 nós de DOM sendo re-estilizados. A camada
 // acessível não depende do canvas (ver GraphA11yList).
 // =========================================================
+
+// LEVELS vem de conteudo.xlsx. A validação já barra nível inválido,
+// mas estes 5 acessos eram crus e LANÇAVAM durante o render — uma cinta
+// de 2 linhas impede que um refactor futuro do loader apague a seção.
+const NIVEL_PADRAO = { label: "—", r: 5, desc: "", rotuloVisivel: false };
+const nivelDe = (n) => (typeof LEVELS !== "undefined" && LEVELS[n && n.level]) || NIVEL_PADRAO;
 
 const REDUCED = () =>
   typeof window !== "undefined" && window.matchMedia
@@ -44,7 +50,7 @@ const SIM = {
 // de layout — por isso é criado aqui e não em term-skills-data.js.
 const buildGraph = () => {
   const nodes = SKILL_NODES.map(n => ({
-    ...n, hub: false, r: LEVELS[n.level].r,
+    ...n, hub: false, r: nivelDe(n).r,
     x: 0, y: 0, vx: 0, vy: 0, fx: null, fy: null, vis: 1
   }));
   const byCat = {};
@@ -163,7 +169,7 @@ const GraphA11yList = ({ nodes }) => (
   <ul className="sr-only">
     {nodes.map(n => (
       <li key={n.id}>
-        {n.label} — {(CATS.find(c => c.id === n.cat) || {}).label}, nível {LEVELS[n.level].label}. {n.ctx}
+        {n.label} — {(CATS.find(c => c.id === n.cat) || {}).label}, nível {nivelDe(n).label}. {n.ctx}
       </li>
     ))}
   </ul>
@@ -195,7 +201,7 @@ const SkillList = ({ rows, page, setPage }) => {
               <li className="sk-row">
                 <span className="sk-dot" style={{ background: `var(--cat-${n.cat})` }} aria-hidden="true"></span>
                 <span className="sk-name">{n.label}</span>
-                <span className="sk-lvl">{LEVELS[n.level].label}</span>
+                <span className="sk-lvl">{nivelDe(n).label}</span>
                 <p className="sk-ctx">{n.ctx}</p>
               </li>
             </React.Fragment>
@@ -357,7 +363,7 @@ const SkillGraph = ({ cat, selected, onSelect }) => {
       const on = lit(n.id);
       // Sem zoom mostra só hub, core e o que está aceso — 53 rótulos
       // de uma vez viram ruído. Com zoom, aparece tudo.
-      const show = n.hub || n.level === "core" || k > 1.35 || (near && on);
+      const show = n.hub || nivelDe(n).rotuloVisivel || k > 1.35 || (near && on);
       if (!show) continue;
       const [sx, sy] = project(n);
       if (sx < -80 || sx > cv.clientWidth + 80 || sy < -40 || sy > cv.clientHeight + 40) continue;
@@ -596,8 +602,8 @@ const Skills = () => {
   return (
     <section className="sec" id="competencias" aria-labelledby="competencias-h">
       <div className="wrap">
-        <SecHead n={4} id="competencias" title="competências"
-          note="Grafo de conhecimento: cada nó é uma competência, cada aresta é uma relação que existe na prática. Clique num nó para ver onde eu uso aquilo." />
+        <SecHead n={4} id="competencias" />
+        <AvisoConteudo area={["competencia", "categoria", "nivel"]} />
 
         <div className="sk-toolbar">
           <div className="filters" role="group" aria-label="Filtrar competências por categoria">
@@ -629,11 +635,13 @@ const Skills = () => {
             : <>{rows.length} linhas · nenhum filtro ativo</>}
         </p>
 
-        {view === "grafo"
-          ? <SkillGraph cat={cat} selected={selected} onSelect={setSelected} />
-          : <SkillList rows={rows} page={page} setPage={setPage} />}
+        {SKILL_NODES.length === 0
+          ? null
+          : view === "grafo"
+            ? <SkillGraph cat={cat} selected={selected} onSelect={setSelected} />
+            : <SkillList rows={rows} page={page} setPage={setPage} />}
 
-        {view === "grafo" && (
+        {view === "grafo" && SKILL_NODES.length > 0 && (
           <div className={`sk-detail${node ? " on" : ""}`}>
             {node ? (
               <>
@@ -641,12 +649,12 @@ const Skills = () => {
                   <span className="dot on" style={{ background: `var(--cat-${node.cat})`, borderColor: `var(--cat-${node.cat})` }}></span>
                   <span>{node.label}</span>
                   <span className="mono-dim">{labelOf(node.cat)}</span>
-                  <span className="lvl-tag">{LEVELS[node.level].label}</span>
+                  <span className="lvl-tag">{nivelDe(node).label}</span>
                   <button className="zbtn" style={{ marginLeft: "auto" }} onClick={() => setSelected(null)}>fechar</button>
                 </div>
                 <div className="panel-bd">
                   <p className="sk-ctx">{node.ctx}</p>
-                  <p className="sk-lvlnote mono-dim">{LEVELS[node.level].desc}</p>
+                  <p className="sk-lvlnote mono-dim">{nivelDe(node).desc}</p>
                 </div>
               </>
             ) : (

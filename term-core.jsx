@@ -1,7 +1,8 @@
-/* global React */
+/* global React, CONFIG, SECOES, SECTIONS, SOBRE, RESUMO, CV_URL, BUILD_DATE, HOBBIES */
 const { useState, useEffect, useRef } = React;
 
-const BUILD_DATE = "2026-09-08";
+// BUILD_DATE, SECTIONS, SOBRE, RESUMO, CV_URL e CONFIG vêm de
+// conteudo.xlsx via conteudo-loader.js. Sem `const` de propósito.
 
 // ---------------------------------------------------------
 // Sem set de ícones SVG nesta versão: os "ícones" são glifos
@@ -79,21 +80,14 @@ const useTypewriter = (text, speed = 34) => {
   return out;
 };
 
-const SECTIONS = [
-  { id: "sobre", label: "sobre" },
-  { id: "hobbies", label: "hobbies" },
-  { id: "projetos", label: "projetos" },
-  { id: "competencias", label: "competencias" },
-  { id: "certificados", label: "certificados" },
-  { id: "experiencia", label: "experiencia" },
-  { id: "educacao", label: "educacao" },
-  { id: "contato", label: "contato" }
-];
-
 const TopBar = () => {
   const [active, setActive] = useState("sobre");
   useEffect(() => {
     const onScroll = () => {
+      // SECTIONS vem da planilha: se ela falhar, o array fica vazio e
+      // SECTIONS[0].id lançaria aqui — fora de qualquer LimiteErro,
+      // derrubando a página toda em vez de só a nav.
+      if (!SECTIONS.length) return;
       const y = window.scrollY + 140;
       for (let i = SECTIONS.length - 1; i >= 0; i--) {
         const el = document.getElementById(SECTIONS[i].id);
@@ -136,8 +130,8 @@ const MetaBar = () => {
     <div className="metabar">
       <div className="metabar-row">
         <span>last updated <b>{BUILD_DATE}</b></span>
-        <span>uptime <b className="ok">3+ anos em infra</b></span>
-        <span>loc <b>Bauru / SP</b></span>
+        <span>uptime <b className="ok">{CONFIG.metabar_uptime}</b></span>
+        <span>loc <b>{CONFIG.metabar_local}</b></span>
         <span style={{ display: "flex", alignItems: "center", gap: 7, marginLeft: "auto" }}>
           suas visitas
           <span className="counter">{hits === null ? "0000" : String(hits).padStart(4, "0")}</span>
@@ -147,37 +141,29 @@ const MetaBar = () => {
   );
 };
 
-const SecHead = ({ n, title, note, id }) => (
-  <>
-    <div className="sechead">
-      <span className="idx">[{String(n).padStart(2, "0")}]</span>
-      <h2 id={`${id}-h`}>{title}</h2>
-      <span className="rule" aria-hidden="true"></span>
-      <span className="rule-end" aria-hidden="true">┤</span>
-    </div>
-    {note && <p className="secnote">{note}</p>}
-  </>
-);
+const SecHead = ({ n, title, note, id }) => {
+  const sec = (typeof SECOES !== "undefined" && SECOES[id]) || {};
+  title = title || sec.titulo || id;
+  note = note === undefined ? sec.nota : note;
+  return (
+    <>
+      <div className="sechead">
+        <span className="idx">[{String(n).padStart(2, "0")}]</span>
+        <h2 id={`${id}-h`}>{title}</h2>
+        <span className="rule" aria-hidden="true"></span>
+        <span className="rule-end" aria-hidden="true">┤</span>
+      </div>
+      {note && <p className="secnote">{note}</p>}
+    </>
+  );
+};
 
 // =========================================================
 // [01] CARD DE ENTRADA
 // =========================================================
-const SOBRE = [
-  <>Desde cedo a tecnologia é uma parte da minha vida. Meu pai dizia que o computador seria meu futuro, e essa é minha missão. Sou usuário de <strong>Linux</strong> (Kubuntu) e sim, vou reclamar do Windows em toda oportunidade.</>,
-  <>Tenho direcionado minha mira para <strong>CI/CD</strong>, <span className="k">LLMs</span> e <strong>Agents</strong>, <strong>Automações com Python</strong>, <strong>Cloud</strong> e <strong>Gestão de projetos</strong>. Para mim, tecnologia não é profissão — é propósito.</>
-];
-
-const RESUMO = [
-  <>Analista de Infraestrutura com <strong>+3 anos de experiência</strong> em ambientes Linux, Active Directory, Microsoft 365 e monitoramento <span className="k">(Grafana, Elastic, FortiGate)</span>.</>,
-  <>Experiência prática em automação com <strong>Python, Bash e PowerShell</strong>, conteinerização com <span className="k">Docker</span> e pipelines CI/CD no <strong>GitHub Actions</strong>.</>,
-  <>Certificado <strong>AWS Cloud Practitioner</strong> e <strong>CCNAv7</strong>, cursando Tecnologia em Redes na FATEC Bauru. Foco em infraestrutura como código, observabilidade, ITIL e <span className="k">cultura DevOps</span>.</>
-];
-
-const CV_URL = "https://nettotech.com.br/cv-pedro-netto.pdf";
-
 const EntryCard = () => {
   const [tab, setTab] = useState("sobre");
-  const typed = useTypewriter("whoami && cat perfil.md");
+  const typed = useTypewriter(CONFIG.prompt_typewriter || "");
   const bustRef = useRef(null);
 
   // --- Busto: componente preservado da versão atual ---
@@ -224,10 +210,11 @@ const EntryCard = () => {
       <div className="wrap">
         <div className="sechead">
           <span className="idx">[01]</span>
-          <h2 id="sobre-h">perfil</h2>
+          <h2 id="sobre-h">{(SECOES.sobre || {}).titulo || "perfil"}</h2>
           <span className="rule" aria-hidden="true"></span>
           <span className="rule-end" aria-hidden="true">┤</span>
         </div>
+        <AvisoConteudo area={["perfil", "config", "secao"]} />
         <div className="panel entry">
           <div className="entry-main">
             <p className="prompt">
@@ -235,28 +222,23 @@ const EntryCard = () => {
             </p>
             <h1 className="name">PEDRO&nbsp;<em>NETTO</em></h1>
             <p className="role">
-              <span>Analista de Infraestrutura II</span><span>Linux</span><span>Cloud</span><span>Python</span>
+              {(CONFIG.cargo_chips || "").split(",").map(c => c.trim()).filter(Boolean)
+                .map(c => <span key={c}>{c}</span>)}
             </p>
 
             <div className="tabs" role="tablist" aria-label="Perfil">
-              <button className="tab" role="tab" aria-selected={tab === "sobre"} onClick={() => setTab("sobre")}>sobre-mim.md</button>
-              <button className="tab" role="tab" aria-selected={tab === "resumo"} onClick={() => setTab("resumo")}>resumo-profissional.md</button>
+              <button className="tab" role="tab" aria-selected={tab === "sobre"} onClick={() => setTab("sobre")}>{CONFIG.perfil_aba_1}</button>
+              <button className="tab" role="tab" aria-selected={tab === "resumo"} onClick={() => setTab("resumo")}>{CONFIG.perfil_aba_2}</button>
             </div>
 
             {/* Numeração de linhas: o texto é lido como um arquivo aberto */}
             <div className="lines">
               {lines.map((t, i) => (
-                <div className="ln" key={`${tab}-${i}`}>
+                <div className={`ln${t.estilo === "citacao" ? " q" : ""}`} key={`${tab}-${i}`}>
                   <span className="n" aria-hidden="true">{i + 1}</span>
-                  <p className="t">{t}</p>
+                  <p className="t">{t.no}</p>
                 </div>
               ))}
-              {tab === "sobre" && (
-                <div className="ln q">
-                  <span className="n" aria-hidden="true">{lines.length + 1}</span>
-                  <p className="t">Now is better than never — Zen of Python.</p>
-                </div>
-              )}
             </div>
 
             <div className="btns">
@@ -266,7 +248,7 @@ const EntryCard = () => {
               <a className="btn" href={CV_URL} target="_blank" rel="noopener noreferrer">
                 <span className="g" aria-hidden="true">[◱]</span> visualizar cv
               </a>
-              <a className="btn" href="https://wiki.nettotech.com.br/" target="_blank" rel="noopener noreferrer">
+              <a className="btn" href={CONFIG.wiki_url} target="_blank" rel="noopener noreferrer">
                 <span className="g" aria-hidden="true">[≡]</span> wiki
               </a>
               <button type="button" className="btn" onClick={() => window.__openMatchNetto ? window.__openMatchNetto() : window.open("https://github.com/PedroNettoDs/MatchNetto", "_blank", "noopener")}>
@@ -304,8 +286,8 @@ const EntryCard = () => {
             <div className="badges">
               <span className="badge88 g"><b>LINUX</b>powered</span>
               <span className="badge88 a"><b>PYTHON</b>automated</span>
-              <a className="badge88" href="https://wiki.nettotech.com.br/" target="_blank" rel="noopener noreferrer"><b>WIKI</b>nettotech</a>
-              <a className="badge88" href="https://github.com/PedroNettoDs" target="_blank" rel="noopener noreferrer"><b>GITHUB</b>pedronettods</a>
+              <a className="badge88" href={CONFIG.wiki_url} target="_blank" rel="noopener noreferrer"><b>WIKI</b>nettotech</a>
+              <a className="badge88" href={CONFIG.github_url} target="_blank" rel="noopener noreferrer"><b>GITHUB</b>pedronettods</a>
               <span className="badge88"><b>NO</b>dark patterns</span>
               <span className="badge88 g"><b>1024×768</b>best viewed</span>
             </div>
@@ -319,18 +301,15 @@ const EntryCard = () => {
 // =========================================================
 // [02] HOBBIES — árvore de diretórios, tom pessoal
 // =========================================================
-const HOBBIES = [
-  { dir: "self-hosting/", txt: <>Homelab rodando em Docker: <b>Jellyfin</b> pro cinema de casa, <b>Nextcloud</b> pros arquivos, <b>AdGuard Home</b> pra matar anúncio na raiz, <b>SearXNG</b> pra buscar sem ser rastreado, <b>Caddy</b> na frente de tudo e uma <b>mesh VPN</b> pra acessar de qualquer lugar. Nuvem é ótimo — a minha.</> },
-  { dir: "linux/", txt: <>Kubuntu como daily driver, <b>zsh</b> configurado do jeito que gosto e aquele ritual eterno de mexer no desktop até ficar perfeito. Nunca fica perfeito.</> },
-  { dir: "knowledge/", txt: <>Vault no <b>Obsidian</b> como segundo cérebro, publicado como digital garden em <a href="https://wiki.nettotech.com.br/" target="_blank" rel="noopener noreferrer">wiki.nettotech.com.br</a>. Se aprendi, está anotado.</> },
-  { dir: "conteudo/", txt: <>Gravo conteúdo técnico no canal <a href="https://youtube.com/@MrNetto" target="_blank" rel="noopener noreferrer">NettoTech</a> — explicar em voz alta é o melhor jeito de descobrir o que ainda não entendi.</> },
-  { dir: "francais/", txt: <>Francês nível iniciante. <span className="mono-dim">je suis débutant, mais j'essaie.</span></> }
-];
+// HOBBIES vem de conteudo.xlsx (aba "hobbie"), preenchido por
+// conteudo-loader.js antes do primeiro render. Sem `const` aqui de
+// propósito: o identificador livre resolve pelo objeto global.
 
 const Hobbies = () => (
   <section className="sec" id="hobbies" aria-labelledby="hobbies-h">
     <div className="wrap">
-      <SecHead n={2} id="hobbies" title="hobbies" note="O que roda fora do horário comercial." />
+      <SecHead n={2} id="hobbies" />
+      <AvisoConteudo area="hobbie" />
       <div className="panel">
         <div className="panel-hd"><span className="dot on"></span><span>~/hobbies</span><span className="mono-dim" style={{ marginLeft: "auto" }}>{HOBBIES.length} dirs</span></div>
         <div className="panel-bd">
@@ -351,5 +330,118 @@ const Hobbies = () => (
   </section>
 );
 
-Object.assign(window, { TopBar, MetaBar, SecHead, EntryCard, Hobbies, Ext, BUILD_DATE,
-  ThemeToggle, useTheme, applyTheme, getTheme });
+// =========================================================
+// INFRAESTRUTURA DE CONTEÚDO
+// =========================================================
+
+// Tela enquanto o workbook não chegou. Some em ~0 frames no caso
+// normal (o xlsx é pequeno e mesma origem; o Babel demora mais).
+const Boot = () => (
+  <div className="boot">
+    <span className="p">pedro@nettotech</span>:~$ carregando conteudo.xlsx
+    <span className="cursor" aria-hidden="true"></span>
+  </div>
+);
+
+// Aviso escopado: um problema numa aba não pode derrubar a página.
+// Tinta apagada, não vermelho — é informação, não alarme. Aparece
+// também em produção: defeito visível se conserta, escondido não.
+const AvisoConteudo = ({ area }) => {
+  const C = window.Conteudo;
+  // aceita uma aba ou várias: abas de apoio (categoria, nivel, config,
+  // secao) não têm seção própria, então pegam carona na que depende delas
+  const areas = Array.isArray(area) ? area : [area];
+  const porArea = areas.map(a => (C && C.erros && C.erros[a]) || []);
+  const msgs = porArea.reduce((acc, l) => acc.concat(l), []);
+  if (!msgs.length) return null;
+  // Até 3 por aba, não 5 no total: senão uma aba com muitos erros
+  // esconde por completo os erros das outras que dividem o painel.
+  const mostrar = porArea.reduce((acc, l) => acc.concat(l.slice(0, 3)), []);
+  return (
+    <div className="aviso" role="status">
+      <div className="aviso-hd">
+        <span className="dot" aria-hidden="true"></span>
+        conteúdo indisponível nesta seção
+      </div>
+      <ul>
+        {mostrar.map((m, i) => <li key={i}>{m}</li>)}
+        {msgs.length > mostrar.length && <li className="mono-dim">e mais {msgs.length - mostrar.length}…</li>}
+      </ul>
+    </div>
+  );
+};
+
+// React 18 desmonta a ÁRVORE INTEIRA num erro não capturado — sem
+// isto, um bug que a validação não previu apaga o site todo.
+class LimiteErro extends React.Component {
+  constructor(props) { super(props); this.state = { erro: null }; }
+  static getDerivedStateFromError(erro) { return { erro }; }
+  componentDidCatch(erro) { if (window.console) console.error("[seção " + this.props.area + "]", erro); }
+  render() {
+    if (!this.state.erro) return this.props.children;
+    return (
+      <section className="sec">
+        <div className="wrap">
+          <div className="aviso" role="status">
+            <div className="aviso-hd">
+              <span className="dot" aria-hidden="true"></span>
+              a seção “{this.props.area}” não pôde ser exibida
+            </div>
+            <ul><li>{String(this.state.erro && this.state.erro.message || this.state.erro)}</li></ul>
+          </div>
+        </div>
+      </section>
+    );
+  }
+}
+
+// Relatório de autoria: /?validar=1 mostra o que a planilha entregou e
+// tudo que ficou errado. O ciclo vira: editar planilha -> F5 -> ver.
+const Relatorio = () => {
+  const C = window.Conteudo || { erros: {}, contagens: {}, avisos: [] };
+  const abas = Object.keys(C.erros || {});
+  const problemas = abas.reduce((n, a) => n + (C.erros[a] || []).length, 0);
+  return (
+    <div className="wrap" style={{ padding: "28px 20px" }}>
+      <div className="sechead">
+        <span className="idx">[?]</span>
+        <h2>conteudo.xlsx</h2>
+        <span className="rule" aria-hidden="true"></span>
+        <span className="rule-end" aria-hidden="true">┤</span>
+      </div>
+      <p className="secnote">
+        {problemas === 0
+          ? "Nenhum problema encontrado."
+          : problemas + " problema(s) em " + abas.filter(a => (C.erros[a] || []).length).length + " aba(s)."}
+        {" "}<a href="./">voltar ao site</a>
+      </p>
+      {C.fatal && <div className="aviso"><div className="aviso-hd"><span className="dot"></span>falha geral</div><ul><li>{C.fatal}</li></ul></div>}
+      <div className="panel">
+        <div className="panel-hd"><span className="dot on"></span><span>o que a planilha entregou</span></div>
+        <div className="panel-bd">
+          <div className="tree">
+            {abas.map(a => (
+              <div className="tree-row" key={a}>
+                <span className="br" aria-hidden="true">{(C.erros[a] || []).length ? "[!]" : "[ok]"}</span>
+                <div className="c">
+                  <span className="dir">{a}</span>
+                  <p>{C.contagens[a] === undefined ? "—" : C.contagens[a] + " item(ns)"}</p>
+                  {(C.erros[a] || []).map((m, i) => <p key={i} className="acc">{m}</p>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      {(C.avisos || []).length > 0 && (
+        <div className="aviso" style={{ marginTop: 12 }}>
+          <div className="aviso-hd"><span className="dot"></span>avisos de marcação</div>
+          <ul>{C.avisos.map((m, i) => <li key={i}>{m}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  );
+};
+
+Object.assign(window, { TopBar, MetaBar, SecHead, EntryCard, Hobbies, Ext, BUILD_DATE, Relatorio,
+  ThemeToggle, useTheme, applyTheme, getTheme, Boot, AvisoConteudo, LimiteErro });

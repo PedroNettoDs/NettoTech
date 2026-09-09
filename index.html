@@ -85,6 +85,20 @@
       })();
     </script>
 
+    <!-- Conteúdo: dispara o download já aqui, para o workbook chegar
+         enquanto o Babel ainda baixa e compila. Nunca rejeita — o erro
+         vira um valor, e quem trata é o conteudo-loader.js. -->
+    <script>
+      (function () {
+        var opcoes = { cache: "no-cache" };
+        // AbortSignal.timeout é recente; sem ele, segue sem tempo limite
+        try { if (AbortSignal && AbortSignal.timeout) opcoes.signal = AbortSignal.timeout(8000); } catch (e) {}
+        window.__conteudoBruto = fetch("conteudo.xlsx", opcoes)
+          .then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject(new Error("HTTP " + r.status)); })
+          .catch(function (e) { return { __erro: (e && e.message) || String(e) }; });
+      })();
+    </script>
+
     <link rel="stylesheet" href="terminal.css" />
   </head>
   <body>
@@ -96,8 +110,11 @@
     <!-- Babel Standalone para compilar JSX em tempo real -->
     <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
 
-    <!-- Dados do grafo de competências: script comum, roda antes dos text/babel -->
-    <script src="term-skills-data.js"></script>
+    <!-- Conteúdo vindo de conteudo.xlsx. Scripts comuns (sem JSX), nesta ordem:
+         a biblioteca, a marcação (precisa do React) e o loader (precisa das duas). -->
+    <script src="vendor/xlsx.mini.min.js"></script>
+    <script src="conteudo-md.js"></script>
+    <script src="conteudo-loader.js"></script>
 
     <!-- Ordem importa: term-core define SecHead/Ext consumidos pelos demais -->
     <script type="text/babel" src="term-core.jsx"></script>

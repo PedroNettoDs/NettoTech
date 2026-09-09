@@ -8,3 +8,7 @@ npm-debug.log*
 !.dev.vars.example
 .env*
 !.env.example
+
+# locks temporários de LibreOffice/Excel (conteudo.xlsx)
+~$*
+.~lock.*#

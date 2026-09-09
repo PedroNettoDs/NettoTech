@@ -59,6 +59,7 @@ button{font:inherit;color:inherit}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
 .mono-dim{color:var(--ink-dim)}
 .acc{color:var(--acc)}
+.k{color:var(--acc)}
 .ok{color:var(--acc-2)}
 .nowrap{white-space:nowrap}
 
@@ -176,7 +177,7 @@ a.badge88:hover b,a.badge88:hover,a.badge88:focus-visible b,a.badge88:focus-visi
 .tree-row>.c{min-width:0}
 .tree-row .dir{color:var(--acc-2);font-size:13px}
 .tree-row p{margin:2px 0 0;font-size:13px;color:var(--ink-dim)}
-.tree-row p b{color:var(--ink);font-weight:400}
+.tree-row p b,.tree-row p strong{color:var(--ink);font-weight:400}
 
 /* ---------- Projetos ---------- */
 .proj-list{display:grid;gap:10px}
@@ -301,10 +302,11 @@ a.badge88:hover b,a.badge88:hover,a.badge88:focus-visible b,a.badge88:focus-visi
 .bul li{position:relative;padding-left:16px;font-size:13px;color:var(--ink-dim);max-width:76ch}
 .bul li::before{content:">";position:absolute;left:0;color:var(--acc);font-size:12px}
 .bul li strong{color:var(--ink);font-weight:400}
-.bul li .m{color:var(--acc);font-size:12px}
+.bul li .m,.bul li .k{color:var(--acc);font-size:12px}
 
 /* ---------- Educação ---------- */
 .edu{display:grid;gap:14px}
+.edu-p{margin:12px 0 0;font-size:13px;color:var(--ink-dim);max-width:76ch}
 .edu-sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:6px 0 0}
 
 /* ---------- Contato ---------- */
@@ -331,6 +333,19 @@ a.badge88:hover b,a.badge88:hover,a.badge88:focus-visible b,a.badge88:focus-visi
 .imodal-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-dim)}
 .imodal-x{background:transparent;border:1px solid var(--line-2);color:var(--ink);padding:1px 8px;cursor:pointer;font-size:12px}
 .imodal-x:hover{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+
+/* ---------- Boot (enquanto conteudo.xlsx não chegou) ---------- */
+.boot{min-height:60vh;display:flex;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--ink-dim)}
+.boot .p{color:var(--acc-2)}
+
+/* ---------- Aviso de conteúdo (falha escopada por seção) ----------
+   Tinta apagada e não vermelho: é informação para o autor, não alarme
+   para o visitante. Some sozinho quando a aba volta a carregar. */
+.aviso{border:1px solid var(--line);background:var(--panel);margin:0 0 12px}
+.aviso-hd{display:flex;align-items:center;gap:9px;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--panel-2);font-size:12px;color:var(--ink-dim)}
+.aviso-hd .dot{width:8px;height:8px;border:1px solid var(--line-2);flex:none}
+.aviso ul{margin:0;padding:9px 12px 9px 28px;display:grid;gap:4px}
+.aviso li{font-size:12.5px;color:var(--ink-dim)}
 
 /* ---------- Skip link ---------- */
 .skip{position:absolute;left:-9999px;top:0;z-index:9999;background:var(--acc);color:var(--bg);padding:8px 14px;font-size:13px}
