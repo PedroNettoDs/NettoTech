@@ -35,6 +35,7 @@ const SIM = {
   linkRelation: 62,     // aresta dentro da mesma categoria: curta
   linkCross: 150,       // aresta-ponte entre categorias: longa e fraca,
   linkHub: 38,          // é ela que separa um cluster do outro
+  linkPai: 44,          // filho preso ao pai (distro -> kernel): curta e firme
   strengthRelation: 0.05,
   strengthCross: 0.018,
   strengthHub: 0.14,    // hub segura firme => categoria vira bloco
@@ -64,8 +65,16 @@ const buildGraph = () => {
     nodes.push(hub);
   });
 
-  const links = SKILL_EDGES.map(([a, b]) => ({ source: a, target: b, hub: false }));
-  SKILL_NODES.forEach(n => links.push({ source: n.id, target: `hub:${n.cat}`, hub: true }));
+  // Quem tem `pai` se prende a ele em vez do hub: Ubuntu e Kubuntu
+  // orbitam o Linux, e o Linux orbita "Sistemas Operacionais".
+  const paiDe = {};
+  SKILL_NODES.forEach(n => { if (n.pai) paiDe[n.id] = n.pai; });
+  const ehPai = (a, b) => paiDe[a] === b || paiDe[b] === a;
+  const links = SKILL_EDGES.filter(([a, b]) => !ehPai(a, b))
+    .map(([a, b]) => ({ source: a, target: b, hub: false }));
+  SKILL_NODES.forEach(n => links.push(n.pai
+    ? { source: n.id, target: n.pai, hub: false, pai: true }
+    : { source: n.id, target: `hub:${n.cat}`, hub: true }));
 
   // Semente determinística: mesmo layout inicial a cada carga, em
   // vez de Math.random(). Nós da mesma categoria começam no mesmo
@@ -84,7 +93,7 @@ const buildGraph = () => {
   links.forEach(l => {
     l.s = index[l.source];
     l.t = index[l.target];
-    l.cross = !l.hub && l.s.cat !== l.t.cat;   // ponte entre clusters
+    l.cross = !l.hub && !l.pai && l.s.cat !== l.t.cat;   // ponte entre clusters
   });
 
   // Vizinhança usada pelo realce de hover (inclui o hub, para que
@@ -92,6 +101,12 @@ const buildGraph = () => {
   const neighbors = {};
   nodes.forEach(n => (neighbors[n.id] = new Set([n.id])));
   links.forEach(l => { neighbors[l.source].add(l.target); neighbors[l.target].add(l.source); });
+  // o hub continua acendendo a categoria inteira, inclusive quem tem pai
+  SKILL_NODES.forEach(n => {
+    if (!n.pai) return;
+    neighbors[`hub:${n.cat}`].add(n.id);
+    neighbors[n.id].add(`hub:${n.cat}`);
+  });
 
   return { nodes, links, index, neighbors };
 };
@@ -122,8 +137,8 @@ const tick = (g, alpha, isActive) => {
   // molas das arestas
   for (const l of links) {
     if (!isActive(l.s) || !isActive(l.t)) continue;
-    const rest = l.hub ? SIM.linkHub : (l.cross ? SIM.linkCross : SIM.linkRelation);
-    const k = (l.hub ? SIM.strengthHub
+    const rest = l.hub ? SIM.linkHub : l.pai ? SIM.linkPai : (l.cross ? SIM.linkCross : SIM.linkRelation);
+    const k = (l.hub || l.pai ? SIM.strengthHub
                      : (l.cross ? SIM.strengthCross : SIM.strengthRelation)) * alpha;
     let dx = l.t.x - l.s.x, dy = l.t.y - l.s.y;
     let d = Math.hypot(dx, dy) || 0.01;
@@ -169,7 +184,8 @@ const GraphA11yList = ({ nodes }) => (
   <ul className="sr-only">
     {nodes.map(n => (
       <li key={n.id}>
-        {n.label} — {(CATS.find(c => c.id === n.cat) || {}).label}, nível {nivelDe(n).label}. {n.ctx}
+        {n.label} — {(CATS.find(c => c.id === n.cat) || {}).label}
+        {n.pai ? `, ligado a ${(SKILL_NODES.find(m => m.id === n.pai) || {}).label || n.pai}` : ""}, nível {nivelDe(n).label}. {n.ctx}
       </li>
     ))}
   </ul>
@@ -333,11 +349,15 @@ const SkillGraph = ({ cat, selected, onSelect }) => {
       ctx.stroke();
     }
 
+    // Brilho de fósforo nos nós: vem do CSS (--canvas-glow), zero no tema claro
+    const glow = parseFloat(css.getPropertyValue("--canvas-glow")) || 0;
     for (const n of g.nodes) {
       if (!isActive(n)) continue;
       const on = lit(n.id);
       ctx.globalAlpha = on ? 1 : 0.16;
       const color = catColor(n.cat);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = on ? glow : 0;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
       if (n.hub) {                      // hub: vazado, para não competir
@@ -351,6 +371,7 @@ const SkillGraph = ({ cat, selected, onSelect }) => {
         ctx.lineWidth = 1 / k;
       }
     }
+    ctx.shadowBlur = 0;
     ctx.restore();
 
     // Rótulos em espaço de tela: fonte de tamanho fixo, sempre nítida.
@@ -614,7 +635,7 @@ const Skills = () => {
               <button key={c.id} className="filt" aria-pressed={cat === c.id}
                 onClick={() => pickCat(cat === c.id ? null : c.id)}
                 style={cat === c.id
-                  ? { background: `var(--cat-${c.id})`, borderColor: `var(--cat-${c.id})`, color: "var(--bg)" }
+                  ? { background: "var(--tint-2)", borderColor: `var(--cat-${c.id})`, color: `var(--cat-${c.id})`, textShadow: "var(--glow)" }
                   : undefined}>
                 <i className="chip-dot" style={{ background: `var(--cat-${c.id})` }} aria-hidden="true"></i>
                 {c.label}<span className="n">{countOf(c.id)}</span>

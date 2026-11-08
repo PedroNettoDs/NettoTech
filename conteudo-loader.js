@@ -341,7 +341,10 @@
         if (niveis.indexOf(nivel) === -1) return ctx.erro('tag/nível "' + txt(l.tag) + '" não existe (válidos: ' + niveis.join(", ") + ")");
         return {
           id: id, label: txt(l.habilidade) || id, cat: cat, level: nivel,
-          ctx: txt(l.descricao), conecta: lista(l.conecta_com)
+          ctx: txt(l.descricao), conecta: lista(l.conecta_com),
+          // `pai` (opcional): a competência fica presa a outra em vez de ao
+          // hub da categoria — ex.: Ubuntu e Kubuntu presos ao Linux (kernel).
+          pai: txt(l.pai) || null
         };
       },
       posProcessar: function (itens, erros) {
@@ -362,6 +365,22 @@
             arestas.push([n.id, alvo]);
           }
           delete n.conecta;
+        }
+        // pai: tem que existir, não pode ser ela mesma nem formar ciclo
+        // (A pai de B pai de A deixaria o grupo solto, sem hub nenhum).
+        var porId = {};
+        for (var a = 0; a < itens.length; a++) porId[itens[a].id] = itens[a];
+        for (var b = 0; b < itens.length; b++) {
+          var m = itens[b];
+          if (!m.pai) continue;
+          if (m.pai === m.id) { erros.push("competencia · linha " + m._linha + ' — "' + m.id + '" é pai dela mesma'); m.pai = null; continue; }
+          if (!existe[m.pai]) { erros.push("competencia · linha " + m._linha + ' — pai "' + m.pai + '" não existe'); m.pai = null; continue; }
+          var passo = porId[m.pai], voltas = 0;
+          while (passo && passo.pai && voltas++ < itens.length) {
+            if (passo.pai === m.id) break;
+            passo = porId[passo.pai];
+          }
+          if (passo && passo.pai === m.id) { erros.push("competencia · linha " + m._linha + ' — pai "' + m.pai + '" forma um ciclo'); m.pai = null; }
         }
         global.SKILL_EDGES = arestas;
         Conteudo.contagens.arestas = arestas.length;

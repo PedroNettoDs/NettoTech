@@ -1,5 +1,5 @@
-/* global React, CONFIG, SECOES, SECTIONS, SOBRE, RESUMO, CV_URL, BUILD_DATE, HOBBIES */
-const { useState, useEffect, useRef } = React;
+/* global React, CONFIG, SECOES, SECTIONS, SOBRE, RESUMO, CV_URL, BUILD_DATE, HOBBIES, ImageModal */
+const { useState, useEffect, useRef, useCallback } = React;
 
 // BUILD_DATE, SECTIONS, SOBRE, RESUMO, CV_URL e CONFIG vêm de
 // conteudo.xlsx via conteudo-loader.js. Sem `const` de propósito.
@@ -18,7 +18,7 @@ const Ext = () => <span aria-hidden="true"> ↗</span>;
 // Aqui só lemos e trocamos.
 // ---------------------------------------------------------
 const THEME_KEY = "nettotech_theme";
-const THEME_META = { dark: "#100e0c", light: "#f4f0e8" };
+const THEME_META = { dark: "#03080c", light: "#eca159" };
 
 const getTheme = () =>
   document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -82,6 +82,19 @@ const useTypewriter = (text, speed = 34) => {
 
 const TopBar = () => {
   const [active, setActive] = useState("sobre");
+  const navRef = useRef(null);
+  // No celular a nav é uma faixa que rola para o lado: quando a seção
+  // ativa muda, traz o link dela para dentro da faixa.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    const a = nav.querySelector('[aria-current="true"]');
+    if (!a) return;
+    const esq = a.offsetLeft - nav.offsetLeft, dir = esq + a.offsetWidth;
+    if (esq < nav.scrollLeft || dir > nav.scrollLeft + nav.clientWidth - 28) {
+      nav.scrollTo({ left: Math.max(0, esq - 16), behavior: "smooth" });
+    }
+  }, [active]);
   useEffect(() => {
     const onScroll = () => {
       // SECTIONS vem da planilha: se ela falhar, o array fica vazio e
@@ -103,7 +116,7 @@ const TopBar = () => {
     <header className="topbar">
       <div className="topbar-row">
         <span className="host"><b>pedro</b>@nettotech<span className="mono-dim">:~$</span></span>
-        <nav className="nav" aria-label="Seções">
+        <nav className="nav" aria-label="Seções" ref={navRef}>
           {SECTIONS.map(s => (
             <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? "true" : undefined}>{s.label}</a>
           ))}
@@ -131,7 +144,6 @@ const MetaBar = () => {
       <div className="metabar-row">
         <span>last updated <b>{BUILD_DATE}</b></span>
         <span>uptime <b className="ok">{CONFIG.metabar_uptime}</b></span>
-        <span>loc <b>{CONFIG.metabar_local}</b></span>
         <span style={{ display: "flex", alignItems: "center", gap: 7, marginLeft: "auto" }}>
           suas visitas
           <span className="counter">{hits === null ? "0000" : String(hits).padStart(4, "0")}</span>
@@ -167,6 +179,45 @@ const SecHead = ({ n, title, note, id }) => {
       </div>
       {note && <p className="secnote">{note}</p>}
     </>
+  );
+};
+
+// =========================================================
+// BUSTO AMPLIADO — o que o modal mostra ao clicar no busto.
+// Mesmo .glb do cartão, girando, sem filtro de fósforo. Começa no
+// ângulo em que o busto do cartão estava, para parecer que é o
+// mesmo objeto que veio para a frente, e não um novo.
+// =========================================================
+const BustoAmpliado = ({ use3D, angulo }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const mv = ref.current;
+    if (!use3D || !mv) return;
+    const alinhar = () => {
+      try { if (mv.resetTurntableRotation) mv.resetTurntableRotation(angulo || 0); } catch (e) { /* versão sem a API */ }
+    };
+    if (mv.loaded) alinhar();
+    mv.addEventListener("load", alinhar);
+    return () => mv.removeEventListener("load", alinhar);
+  }, [use3D, angulo]);
+
+  return use3D ? (
+    <model-viewer
+      ref={ref}
+      class="imodal-3d"
+      src="assets/marble-bust.glb"
+      alt="Busto de mármore 3D de Pedro Netto"
+      camera-controls
+      auto-rotate
+      auto-rotate-delay="0"
+      rotation-per-second="20deg"
+      interaction-prompt="none"
+      environment-image="neutral"
+      exposure="1.1"
+      shadow-intensity="1"
+    ></model-viewer>
+  ) : (
+    <img className="imodal-bust" src="assets/marble-bust.png" alt="Pedro Netto — busto de mármore" />
   );
 };
 
@@ -214,6 +265,27 @@ const EntryCard = () => {
     check();
     return () => window.clearTimeout(id);
   }, []);
+
+  // --- Busto ampliado ---
+  // Clique abre; arrastar (girar o 3D) não. O navegador dispara `click`
+  // mesmo depois de um arrasto, então medimos o quanto o ponteiro andou.
+  const mvRef = useRef(null);
+  const toque = useRef(null);
+  const [ampliado, setAmpliado] = useState(false);
+  const [angulo, setAngulo] = useState(0);
+  const abrir = () => {
+    const mv = mvRef.current;
+    setAngulo(mv && typeof mv.turntableRotation === "number" ? mv.turntableRotation : 0);
+    setAmpliado(true);
+  };
+  const fechar = useCallback(() => setAmpliado(false), []);
+  const aoPressionar = (e) => { toque.current = { x: e.clientX, y: e.clientY }; };
+  const aoClicar = (e) => {
+    const t = toque.current;
+    toque.current = null;
+    if (t && Math.hypot(e.clientX - t.x, e.clientY - t.y) > 6) return;   // foi arrasto
+    abrir();
+  };
 
   const lines = tab === "sobre" ? SOBRE : RESUMO;
 
@@ -271,9 +343,10 @@ const EntryCard = () => {
 
           <div className="entry-side">
             <div className="bust-wrap">
-              <div className="bust-plinth">
+              <div className="bust-plinth" onPointerDown={aoPressionar} onClick={aoClicar}>
                 {use3D ? (
                   <model-viewer
+                    ref={mvRef}
                     class="bust-3d"
                     src="assets/marble-bust.glb"
                     alt="Busto de mármore 3D"
@@ -291,20 +364,22 @@ const EntryCard = () => {
                   <img ref={bustRef} className="bust-img" src="assets/marble-bust.png" alt="Pedro Netto — busto de mármore" />
                 )}
               </div>
-              <div className="bust-cap">{use3D ? "bust.glb — arraste p/ girar" : "bust.png — 1bit dither"}</div>
+              <button type="button" className="bust-cap" onClick={abrir} aria-haspopup="dialog">
+                <span>{use3D ? "bust.glb — arraste p/ girar" : "bust.png — 1bit dither"}</span>
+                <span className="amp" aria-hidden="true">[⤢]</span>
+                <span className="sr-only">ampliar o busto</span>
+              </button>
             </div>
 
-            {/* Badges 88x31 desenhadas em CSS */}
-            <div className="badges">
-              <span className="badge88 g"><b>LINUX</b>powered</span>
-              <span className="badge88 a"><b>PYTHON</b>automated</span>
-              <a className="badge88" href={CONFIG.blog_url} target="_blank" rel="noopener noreferrer"><b>BLOG</b>nettotech</a>
-              <a className="badge88" href={CONFIG.github_url} target="_blank" rel="noopener noreferrer"><b>GITHUB</b>pedronettods</a>
-              <span className="badge88"><b>NO</b>dark patterns</span>
-              <span className="badge88 g"><b>1024×768</b>best viewed</span>
-            </div>
           </div>
         </div>
+        {/* ImageModal vem de term-extra.jsx; sem ele o busto só não amplia */}
+        {typeof ImageModal !== "undefined" && (
+          <ImageModal aberto={ampliado} limpo onClose={fechar}
+            title={use3D ? "bust.glb — arraste p/ girar" : "bust.png"}>
+            <BustoAmpliado use3D={use3D} angulo={angulo} />
+          </ImageModal>
+        )}
       </div>
     </section>
   );
@@ -455,6 +530,6 @@ const Relatorio = () => {
   );
 };
 
-Object.assign(window, { TopBar, MetaBar, SecHead, EntryCard, Hobbies, Ext, BUILD_DATE, Relatorio,
+Object.assign(window, { TopBar, MetaBar, SecHead, EntryCard, BustoAmpliado, Hobbies, Ext, BUILD_DATE, Relatorio,
   ThemeToggle, useTheme, applyTheme, getTheme, Boot, AvisoConteudo, LimiteErro,
   numeroDaSecao, rotuloDoIndice });

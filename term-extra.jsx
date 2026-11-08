@@ -138,9 +138,14 @@ const Contact = () => (
 // =========================================================
 // MODAL DE IMAGEM — controlado pelo pai (sem estado global).
 // Usa as classes .imodal* que já existiam em terminal.css.
+//
+// Uso 1 (foto): <ImageModal src=… />, abre quando há src.
+// Uso 2 (qualquer conteúdo, ex.: o busto 3D): <ImageModal aberto
+// limpo>…</ImageModal>. `limpo` desliga o CRT da página inteira
+// enquanto o modal está aberto (classe crt-off no <html>).
 // =========================================================
-const ImageModal = ({ src, title, onClose }) => {
-  const open = !!src;
+const ImageModal = ({ src, title, onClose, aberto, limpo, children }) => {
+  const open = aberto === undefined ? !!src : !!aberto;
   const closeRef = useRef(null);
   const lastFocus = useRef(null);
 
@@ -148,28 +153,31 @@ const ImageModal = ({ src, title, onClose }) => {
     if (!open) return;
     lastFocus.current = document.activeElement;   // p/ devolver o foco ao fechar
     document.body.style.overflow = "hidden";
+    if (limpo) document.documentElement.classList.add("crt-off");
     if (closeRef.current) closeRef.current.focus();
     const onKey = (ev) => { if (ev.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      if (limpo) document.documentElement.classList.remove("crt-off");
       // devolve o foco a quem abriu: sem isso o teclado volta ao topo
       // da página e a pessoa perde o lugar na lista de experiências
       const el = lastFocus.current;
       if (el && el.focus) el.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, limpo]);
 
   return (
-    <div className={`imodal${open ? " open" : ""}`} aria-hidden={!open}>
+    <div className={`imodal${open ? " open" : ""}${limpo ? " limpo" : ""}`} aria-hidden={!open}>
       <button type="button" className="imodal-ov" onClick={onClose} tabIndex={-1} aria-label="Fechar imagem"></button>
       <div className="imodal-dg" role="dialog" aria-modal="true" aria-label={title || "Imagem ampliada"}>
         <div className="imodal-hd">
           <span>{title}</span>
           <button type="button" className="imodal-x" ref={closeRef} onClick={onClose}>[esc] fechar</button>
         </div>
-        {src && <img src={src} alt={title || "Imagem ampliada"} />}
+        {/* conteúdo só existe aberto: o busto 3D não renderiza escondido */}
+        {open && (children || (src && <img src={src} alt={title || "Imagem ampliada"} />))}
       </div>
     </div>
   );

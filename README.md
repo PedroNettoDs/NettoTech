@@ -3,8 +3,10 @@
 Site pessoal de **Pedro Henrique Netto dos Santos**, Analista de Infraestrutura.
 No ar em **[nettotech.com.br](https://nettotech.com.br)**.
 
-Interface em estética de terminal: fundo escuro, fonte monoespaçada, bordas de 1px,
-zero blur e zero gradiente de cor. Tema claro/escuro, e a seção de competências é um
+Interface em estética de terminal CRT: fósforo ciano sobre fundo quase preto, âmbar
+como acento, fonte monoespaçada, bordas de 1px em tom baixo, e brilho, scanlines e
+vinheta de tubo por cima. O tema claro é o mesmo tubo com "luz noturna" de 2800K
+aplicada à tela inteira. Tema claro/escuro, e a seção de competências é um
 grafo de conhecimento navegável.
 
 **O conteúdo do site inteiro mora numa planilha.** Não é preciso abrir código para
@@ -43,7 +45,7 @@ Vale em qualquer coluna de descrição ou texto:
 | você escreve | resultado |
 |---|---|
 | `**forte**` | destaque, com tinta mais clara |
-| `==destaque==` | cor de acento (laranja) |
+| `==destaque==` | cor de acento (âmbar) |
 | `_apagado_` | tom apagado |
 | `[texto](https://…)` | link, abre em nova aba |
 | `\*` `\_` `\=` `\[` | o símbolo literal |
@@ -60,6 +62,9 @@ literal e um aviso surge na seção — nada some.
 - **Datas** (`inicio`, `fim`, `data`) — use célula de data de verdade. `fim` vazio
   significa "atual".
 - **Sim/não** (`extra`, `mostrar_rotulo`) — `sim`, `x`, `1` ou vazio.
+- **Coluna `pai`** (aba `competencia`) — opcional. Prende a competência a outra em vez
+  do hub da categoria no grafo: `ubuntu` e `kubuntu` com `pai` = `linux` orbitam o Linux.
+- **Quebra de linha na `descricao`** da competência aparece como quebra de linha no painel.
 - **Coluna `ordem`** — opcional, só onde a ordem importa. Se preenchida, ordena por
   ela; se vazia, usa a ordem das linhas. Existe como proteção caso você clique em
   "Classificar" sem querer.
