@@ -12,3 +12,6 @@ npm-debug.log*
 # locks temporários de LibreOffice/Excel (conteudo.xlsx)
 ~$*
 .~lock.*#
+
+# saída da ferramenta Obsidian -> planilha (revisões, cache, backups)
+scripts/obsidian-conteudo/saida/

@@ -17,3 +17,6 @@ assets/favicon.zip
 ~$*
 .~lock.*#
 README.md
+
+# ferramentas locais (Obsidian -> planilha): não são parte do site
+scripts/

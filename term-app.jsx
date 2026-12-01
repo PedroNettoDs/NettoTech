@@ -1,4 +1,4 @@
-/* global React, ReactDOM, TopBar, MetaBar, EntryCard, Hobbies, Projects, Skills, Certs, Posts, Experience, Education, Contact, BUILD_DATE, CONFIG, Boot, LimiteErro, Relatorio */
+/* global React, ReactDOM, Engrenagens, TopBar, MetaBar, EntryCard, Hobbies, Projects, Skills, Certs, Posts, Experience, Education, Contact, BUILD_DATE, CONFIG, Boot, LimiteErro, Relatorio */
 
 const Footer = () => (
   <footer className="foot">
@@ -11,9 +11,7 @@ const Footer = () => (
       </span>
     </div>
     <div className="foot-in" style={{ paddingTop: 0 }}>
-      <pre className="ascii" aria-hidden="true">{`┌─────────────────────────────────────────────┐
-│  hosted on my own metal · powered by linux  │
-└─────────────────────────────────────────────┘`}</pre>
+      <span className="placa" aria-hidden="true">NETTOTECH</span>
     </div>
   </footer>
 );
@@ -25,6 +23,7 @@ const Secao = ({ area, children }) => <LimiteErro area={area}>{children}</Limite
 const App = () => (
   <>
     <a className="skip" href="#projetos">pular para o conteúdo</a>
+    {typeof Engrenagens !== "undefined" && <Engrenagens />}
     <LimiteErro area="navegação"><TopBar /></LimiteErro>
     <LimiteErro area="barra de status"><MetaBar /></LimiteErro>
     <main>

@@ -27,7 +27,7 @@
     <meta name="twitter:image" content="https://nettotech.com.br/assets/marble-bust.png" />
 
     <!-- Cor de fundo do tema terminal (--bg em terminal.css) -->
-    <meta name="theme-color" content="#03080c" />
+    <meta name="theme-color" content="#020905" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico" />
@@ -64,7 +64,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
 
     <!-- model-viewer: EntryCard só usa o busto 3D se este custom element
          carregar E assets/marble-bust.glb existir; senão cai no PNG. -->
@@ -79,7 +79,7 @@
           if (t === "light" || t === "dark") {
             document.documentElement.setAttribute("data-theme", t);
             var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.setAttribute("content", t === "light" ? "#eca159" : "#03080c");
+            if (m) m.setAttribute("content", t === "light" ? "#93e6a1" : "#020905");
           }
         } catch (e) { /* navegação privada: segue no padrão escuro */ }
       })();

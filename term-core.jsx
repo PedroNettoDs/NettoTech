@@ -1,5 +1,5 @@
 /* global React, CONFIG, SECOES, SECTIONS, SOBRE, RESUMO, CV_URL, BUILD_DATE, HOBBIES, ImageModal */
-const { useState, useEffect, useRef, useCallback } = React;
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
 
 // BUILD_DATE, SECTIONS, SOBRE, RESUMO, CV_URL e CONFIG vêm de
 // conteudo.xlsx via conteudo-loader.js. Sem `const` de propósito.
@@ -18,7 +18,7 @@ const Ext = () => <span aria-hidden="true"> ↗</span>;
 // Aqui só lemos e trocamos.
 // ---------------------------------------------------------
 const THEME_KEY = "nettotech_theme";
-const THEME_META = { dark: "#03080c", light: "#eca159" };
+const THEME_META = { dark: "#020905", light: "#93e6a1" };
 
 const getTheme = () =>
   document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -43,15 +43,86 @@ const useTheme = () => {
   return theme;
 };
 
+// Chave de alavanca do gabinete: "tela" é o terminal de fósforo,
+// "pôster" é o tema claro de papel reticulado.
 const ThemeToggle = () => {
   const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";
-  const label = next === "light" ? "claro" : "escuro";
+  const label = next === "light" ? "claro (pôster)" : "escuro (tela)";
   return (
-    <button type="button" className="theme-toggle" onClick={() => applyTheme(next)}
+    <button type="button" className="theme-toggle chave" onClick={() => applyTheme(next)}
       aria-label={`Alternar para o tema ${label}`}>
-      <span className="g" aria-hidden="true">{next === "light" ? "[☀]" : "[☾]"}</span>{label}
+      <span className={`alavanca ${theme}`} aria-hidden="true"><i></i></span>
+      <span className={theme === "dark" ? "on" : ""}>tela</span>
+      <span className="sep" aria-hidden="true">/</span>
+      <span className={theme === "light" ? "on" : ""}>pôster</span>
     </button>
+  );
+};
+
+// ---------------------------------------------------------
+// GABINETE STEAMPUNK — peças desenhadas em SVG, sem imagem
+// ---------------------------------------------------------
+// Engrenagem: polígono de dentes trapezoidais + furo central e
+// furos de alívio (fill-rule evenodd recorta os círculos).
+const engrenagemPath = (dentes, R, prof) => {
+  const r = R - prof, pts = [];
+  for (let i = 0; i < dentes; i++) {
+    const a = (i / dentes) * Math.PI * 2, passo = (Math.PI * 2) / dentes;
+    const ang = [a - passo * .5, a - passo * .22, a - passo * .14, a + passo * .14, a + passo * .22, a + passo * .5];
+    const rad = [r, r, R, R, r, r];
+    ang.forEach((t, k) => pts.push([Math.cos(t) * rad[k], Math.sin(t) * rad[k]]));
+  }
+  const circ = (cx, cy, rr) => `M${(cx + rr).toFixed(1)} ${cy.toFixed(1)}a${rr} ${rr} 0 1 0 ${-2 * rr} 0a${rr} ${rr} 0 1 0 ${2 * rr} 0z`;
+  let d = "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "z";
+  d += circ(0, 0, r * .2);
+  const furos = dentes > 12 ? 6 : 4;
+  for (let i = 0; i < furos; i++) {
+    const t = (i / furos) * Math.PI * 2;
+    d += circ(Math.cos(t) * r * .56, Math.sin(t) * r * .56, r * .17);
+  }
+  return d;
+};
+
+const Engrenagem = ({ dentes, tam, className, style }) => {
+  const R = 100, d = useMemo(() => engrenagemPath(dentes, R, 13), [dentes]);
+  return (
+    <svg className={`engr ${className || ""}`} style={{ width: tam, height: tam, ...style }}
+      viewBox="-102 -102 204 204" aria-hidden="true" focusable="false">
+      <path d={d} fillRule="evenodd" />
+      <circle r={R * .38} className="aro" />
+    </svg>
+  );
+};
+
+// Quatro engrenagens nos cantos, duas a duas engrenadas: giram em
+// sentidos opostos na razão dos dentes. Param em reduced-motion.
+const Engrenagens = () => (
+  <div className="engrenagens" aria-hidden="true">
+    <Engrenagem dentes={18} tam={320} className="g-a horario" style={{ top: 96, right: -118, animationDuration: "90s" }} />
+    <Engrenagem dentes={10} tam={184} className="g-b anti" style={{ top: 16, right: 150, animationDuration: "50s" }} />
+    <Engrenagem dentes={20} tam={360} className="g-c anti" style={{ bottom: -130, left: -140, animationDuration: "100s" }} />
+    <Engrenagem dentes={9} tam={168} className="g-d horario" style={{ bottom: 120, left: 140, animationDuration: "45s" }} />
+  </div>
+);
+
+// Manômetro do contador de visitas: o ponteiro sobe com as visitas
+// deste navegador (escala até 40; passa disso, fica no fim).
+const Manometro = ({ valor }) => {
+  const ang = -90 + (Math.min(valor || 0, 40) / 40) * 180;
+  const marcas = [];
+  for (let i = 0; i <= 8; i++) {
+    const t = (-180 + i * 22.5) * Math.PI / 180;
+    marcas.push(<line key={i} x1={22 + Math.cos(t) * 14} y1={24 + Math.sin(t) * 14}
+      x2={22 + Math.cos(t) * 18} y2={24 + Math.sin(t) * 18} />);
+  }
+  return (
+    <svg className="manometro" viewBox="0 0 44 27" aria-hidden="true" focusable="false">
+      <path className="m-arco" d="M3 24A19 19 0 0 1 41 24" />
+      <g className="m-marcas">{marcas}</g>
+      <line className="m-ponteiro" x1="22" y1="24" x2="22" y2="9" transform={`rotate(${ang} 22 24)`} />
+      <circle className="m-eixo" cx="22" cy="24" r="2.4" />
+    </svg>
   );
 };
 
@@ -115,6 +186,7 @@ const TopBar = () => {
   return (
     <header className="topbar">
       <div className="topbar-row">
+        <span className="lampada" title="energia: ligada" aria-hidden="true"></span>
         <span className="host"><b>pedro</b>@nettotech<span className="mono-dim">:~$</span></span>
         <nav className="nav" aria-label="Seções" ref={navRef}>
           {SECTIONS.map(s => (
@@ -146,6 +218,7 @@ const MetaBar = () => {
         <span>uptime <b className="ok">{CONFIG.metabar_uptime}</b></span>
         <span style={{ display: "flex", alignItems: "center", gap: 7, marginLeft: "auto" }}>
           suas visitas
+          <Manometro valor={hits} />
           <span className="counter">{hits === null ? "0000" : String(hits).padStart(4, "0")}</span>
         </span>
       </div>
@@ -164,6 +237,18 @@ const numeroDaSecao = (id) => {
 };
 const rotuloDoIndice = (n) => (n === null || n === undefined ? "--" : String(n).padStart(2, "0"));
 
+// Título de pôster: a última palavra (ou o último terço de uma palavra
+// só) vai no pedaço invertido, como "RÁP|IDO" e "POSS|ÍVEL" nos posts.
+// O texto continua contínuo no h2 — leitor de tela lê a palavra inteira.
+const TituloPoster = ({ texto }) => {
+  const s = String(texto || "");
+  const pal = s.split(" ");
+  let a, b;
+  if (pal.length > 1) { a = pal.slice(0, -1).join(" "); b = pal[pal.length - 1]; }
+  else { const k = Math.max(1, Math.round(s.length / 3)); a = s.slice(0, s.length - k); b = s.slice(s.length - k); }
+  return <>{a && <span className="pt">{a}</span>}{pal.length > 1 && " "}<span className="pt inv">{b}</span></>;
+};
+
 const SecHead = ({ n, title, note, id }) => {
   const sec = (typeof SECOES !== "undefined" && SECOES[id]) || {};
   title = title || sec.titulo || id;
@@ -173,7 +258,7 @@ const SecHead = ({ n, title, note, id }) => {
     <>
       <div className="sechead">
         <span className="idx">[{rotuloDoIndice(num)}]</span>
-        <h2 id={`${id}-h`}>{title}</h2>
+        <h2 id={`${id}-h`}><TituloPoster texto={title} /></h2>
         <span className="rule" aria-hidden="true"></span>
         <span className="rule-end" aria-hidden="true">┤</span>
       </div>
@@ -218,6 +303,135 @@ const BustoAmpliado = ({ use3D, angulo }) => {
     ></model-viewer>
   ) : (
     <img className="imodal-bust" src="assets/marble-bust.png" alt="Pedro Netto — busto de mármore" />
+  );
+};
+
+// =========================================================
+// FICHA DE OPERADOR — trancada por um login de brincadeira.
+// Usuário e senha estão no post-it colado na tela (p.netto / senha):
+// não protege nada, é cenário. Liberada uma vez, a ficha fica
+// aberta nesta aba do navegador (sessionStorage).
+// =========================================================
+const FICHA_KEY = "nettotech_ficha";
+const FICHA_USUARIO = "p.netto";
+const FICHA_SENHA = "senha";
+
+const FichaOperador = ({ ficha, onRetrato }) => {
+  const [liberada, setLiberada] = useState(() => {
+    try { return sessionStorage.getItem(FICHA_KEY) === "ok"; } catch (e) { return false; }
+  });
+  const [usuario, setUsuario] = useState("");
+  const [senha, setSenha] = useState("");
+  const [estado, setEstado] = useState("pronto");     // pronto | verificando | negado
+  const [postit, setPostit] = useState(false);
+  const dadosRef = useRef(null);
+  const usuarioRef = useRef(null);
+  const acao = useRef(false);                          // foco só muda depois de um clique, nunca no carregamento
+  const timer = useRef(0);
+  const subtitulo = useTypewriter(liberada
+    ? "> acesso autorizado — ficha de operador"
+    : "> acesso restrito — identifique-se", 28);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!acao.current) return;
+    if (liberada && dadosRef.current) dadosRef.current.focus();
+    if (!liberada && usuarioRef.current) usuarioRef.current.focus();
+  }, [liberada]);
+
+  const entrar = (ev) => {
+    ev.preventDefault();
+    if (estado === "verificando") return;
+    const ok = usuario.trim().toLowerCase() === FICHA_USUARIO && senha === FICHA_SENHA;
+    const reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setEstado("verificando");
+    timer.current = window.setTimeout(() => {
+      acao.current = true;
+      setSenha("");
+      if (ok) {
+        try { sessionStorage.setItem(FICHA_KEY, "ok"); } catch (e) { /* navegação privada: libera só agora */ }
+        setEstado("pronto");
+        setLiberada(true);
+      } else {
+        setEstado("negado");
+      }
+    }, reduz ? 0 : 700);
+  };
+
+  const trancar = () => {
+    try { sessionStorage.removeItem(FICHA_KEY); } catch (e) { /* ok */ }
+    acao.current = true;
+    setUsuario(""); setSenha(""); setEstado("pronto"); setPostit(false);
+    setLiberada(false);
+  };
+
+  const mensagem = estado === "verificando" ? "> verificando credenciais…"
+    : estado === "negado" ? "> acesso negado — usuário ou senha não conferem. dica: o post-it." : "";
+
+  return (
+    <div className={`ficha${liberada ? "" : " trancada"}`}>
+      <p className="ficha-hd">NETTOTECH TERMINAL v1.0</p>
+      <p className="ficha-sub">{subtitulo}</p>
+      {liberada ? (
+        <>
+          <div className="ficha-grid" ref={dadosRef} tabIndex={-1} aria-label="Ficha de operador liberada">
+            <button type="button" className="ficha-foto" onClick={onRetrato} aria-haspopup="dialog">
+              <img src="assets/operador-steampunk.jpg" alt="Pedro Netto em recriação steampunk, de espada, montado num dinossauro — retícula verde e preta" loading="eager" />
+              <span className="ficha-id">ID: P.NETTO</span>
+            </button>
+            <dl className="ficha-dados">
+              {ficha.map(([k, v]) => (
+                <React.Fragment key={k}>
+                  <dt>{k}:</dt>
+                  <dd className={k === "status" ? "status-on" : undefined}>{v}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          </div>
+          <button type="button" className="ficha-sair" onClick={trancar}>encerrar sessão</button>
+        </>
+      ) : (
+        <div className="ficha-login">
+          <form className="login" onSubmit={entrar} autoComplete="off" aria-label="Login do terminal">
+            <label className="login-campo">
+              <span>usuário:</span>
+              <input ref={usuarioRef} type="text" name="nt-operador" value={usuario}
+                onChange={e => setUsuario(e.target.value)} autoComplete="off"
+                autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+            </label>
+            <label className="login-campo">
+              <span>senha:</span>
+              <input type="password" name="nt-chave" value={senha}
+                onChange={e => setSenha(e.target.value)} autoComplete="off" />
+            </label>
+            <div className="login-acoes">
+              <button type="submit" className="btn btn-acc" disabled={estado === "verificando"}>
+                {estado === "verificando" ? "verificando…" : "entrar"}
+              </button>
+            </div>
+            <p className={`login-msg${estado === "negado" ? " negado" : ""}`} role="status">{mensagem}</p>
+          </form>
+
+          {/* Post-it colado na tela: frente com o lembrete, verso com o login */}
+          <button type="button" className={`postit${postit ? " aberto" : ""}`}
+            onClick={() => setPostit(!postit)} aria-expanded={postit}>
+            {postit ? (
+              <>
+                <span className="pi-linha">usuário: <b>p.netto</b></span>
+                <span className="pi-linha">senha: <b>senha</b></span>
+              </>
+            ) : (
+              <>
+                <span className="pi-linha">lembrete:</span>
+                <span className="pi-linha">login do terminal</span>
+                <span className="pi-dica">(clique)</span>
+              </>
+            )}
+            <span className="sr-only">{postit ? " — esconder o lembrete" : " — mostrar usuário e senha"}</span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -289,22 +503,37 @@ const EntryCard = () => {
 
   const lines = tab === "sobre" ? SOBRE : RESUMO;
 
+  // --- Ficha de operador ---
+  // Campos opcionais na aba `config` (ficha_funcao, ficha_base,
+  // ficha_status); sem eles, saem do que a planilha já tem.
+  const [retrato, setRetrato] = useState(false);
+  const fecharRetrato = useCallback(() => setRetrato(false), []);
+  const cargo = (CONFIG.cargo_chips || "").split(",").map(c => c.trim()).filter(Boolean)[0];
+  const ficha = [
+    ["nome", "Pedro Netto"],
+    ["função", CONFIG.ficha_funcao || cargo],
+    ["base", CONFIG.ficha_base || CONFIG.metabar_local],
+    ["uptime", CONFIG.metabar_uptime],
+    ["status", CONFIG.ficha_status || "online"]
+  ].filter(([, v]) => v);
+
   return (
     <section className="sec" id="sobre" style={{ paddingTop: 30 }} aria-labelledby="sobre-h">
       <div className="wrap">
         <div className="sechead">
           <span className="idx">[{rotuloDoIndice(numeroDaSecao("sobre"))}]</span>
-          <h2 id="sobre-h">{(SECOES.sobre || {}).titulo || "perfil"}</h2>
+          <h2 id="sobre-h"><TituloPoster texto={(SECOES.sobre || {}).titulo || "perfil"} /></h2>
           <span className="rule" aria-hidden="true"></span>
           <span className="rule-end" aria-hidden="true">┤</span>
         </div>
         <AvisoConteudo area={["perfil", "config", "secao"]} />
         <div className="panel entry">
           <div className="entry-main">
+            <FichaOperador ficha={ficha} onRetrato={() => setRetrato(true)} />
             <p className="prompt">
               <span className="p">pedro@nettotech</span>:~$ {typed}<span className="cursor" aria-hidden="true"></span>
             </p>
-            <h1 className="name">PEDRO&nbsp;<em>NETTO</em></h1>
+            <h1 className="name"><span>PEDRO</span>{" "}<em>NETTO</em></h1>
             <p className="role">
               {(CONFIG.cargo_chips || "").split(",").map(c => c.trim()).filter(Boolean)
                 .map(c => <span key={c}>{c}</span>)}
@@ -373,6 +602,10 @@ const EntryCard = () => {
 
           </div>
         </div>
+        {typeof ImageModal !== "undefined" && (
+          <ImageModal aberto={retrato} onClose={fecharRetrato} title="operador.jpg — P.NETTO"
+            src="assets/operador-steampunk.jpg" />
+        )}
         {/* ImageModal vem de term-extra.jsx; sem ele o busto só não amplia */}
         {typeof ImageModal !== "undefined" && (
           <ImageModal aberto={ampliado} limpo onClose={fechar}
@@ -530,6 +763,6 @@ const Relatorio = () => {
   );
 };
 
-Object.assign(window, { TopBar, MetaBar, SecHead, EntryCard, BustoAmpliado, Hobbies, Ext, BUILD_DATE, Relatorio,
+Object.assign(window, { Engrenagens, TituloPoster, TopBar, MetaBar, SecHead, EntryCard, BustoAmpliado, Hobbies, Ext, BUILD_DATE, Relatorio,
   ThemeToggle, useTheme, applyTheme, getTheme, Boot, AvisoConteudo, LimiteErro,
   numeroDaSecao, rotuloDoIndice });

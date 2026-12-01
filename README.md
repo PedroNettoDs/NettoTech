@@ -3,11 +3,14 @@
 Site pessoal de **Pedro Henrique Netto dos Santos**, Analista de Infraestrutura.
 No ar em **[nettotech.com.br](https://nettotech.com.br)**.
 
-Interface em estética de terminal CRT: fósforo ciano sobre fundo quase preto, âmbar
-como acento, fonte monoespaçada, bordas de 1px em tom baixo, e brilho, scanlines e
-vinheta de tubo por cima. O tema claro é o mesmo tubo com "luz noturna" de 2800K
-aplicada à tela inteira. Tema claro/escuro, e a seção de competências é um
-grafo de conhecimento navegável.
+Interface em estética de terminal CRT steampunk: fósforo verde sobre fundo quase preto,
+dentro de um gabinete de metal oxidado (rebites, lâmpada âmbar, chave de alavanca para o
+tema, manômetro no contador), com retícula halftone, engrenagens girando nos cantos e
+títulos de pôster em letra condensada. O tema claro ("pôster") é papel verde-claro
+reticulado com tinta preta. Brilho, scanlines e vinheta de tubo por cima nos dois.
+O cartão de entrada abre com uma **ficha de operador** trancada por um login de
+brincadeira — usuário e senha estão no post-it colado na tela (`p.netto` / `senha`) — e
+a seção de competências é um grafo de conhecimento navegável.
 
 **O conteúdo do site inteiro mora numa planilha.** Não é preciso abrir código para
 editar um projeto, uma experiência ou um texto.
@@ -45,7 +48,7 @@ Vale em qualquer coluna de descrição ou texto:
 | você escreve | resultado |
 |---|---|
 | `**forte**` | destaque, com tinta mais clara |
-| `==destaque==` | cor de acento (âmbar) |
+| `==destaque==` | cor de acento (verde de fósforo) |
 | `_apagado_` | tom apagado |
 | `[texto](https://…)` | link, abre em nova aba |
 | `\*` `\_` `\=` `\[` | o símbolo literal |
@@ -177,12 +180,13 @@ no lugar do dado. Consequências:
 | `conteudo-md.js` | interpretador da marcação |
 | `posts-blog.js` | busca as postagens do Blogspot por JSONP e ordena por data |
 | `matrix-bg.js` | chuva de caracteres no fundo, com o wordmark NETTO descendo |
-| `term-core.jsx` | barra de topo, tema, cartão de entrada, hobbies, infraestrutura de erro |
+| `term-core.jsx` | barra de topo, tema (chave de alavanca), manômetro, engrenagens, títulos de pôster, ficha de operador com login, cartão de entrada, hobbies, infraestrutura de erro |
 | `term-sections.jsx` | projetos e certificados |
 | `term-graph.jsx` | grafo de competências (simulação de forças + canvas) |
 | `term-extra.jsx` | experiências, educação, contato, modal de imagem |
 | `term-app.jsx` | monta a árvore e decide site × relatório |
-| `terminal.css` | estilos, incluindo os dois temas |
+| `terminal.css` | estilos, incluindo os dois temas, o gabinete, a retícula e o post-it |
+| `assets/operador-steampunk.jpg` | retrato da ficha de operador (recriação steampunk em retícula verde e preta) |
 | `vendor/xlsx.mini.min.js` | SheetJS 0.20.3, build mini |
 
 ### Não carregados
@@ -239,9 +243,14 @@ TLS a mais) e elimina o cenário em que o unpkg passa num proxy corporativo e o 
 SheetJS não — caso em que React e Babel carregariam e só o conteúdo morreria. O build
 `mini` custa 84 KB gzip; o `full` custaria 334 KB sem acrescentar nada que se use.
 
-**O que não migrou para a planilha, de propósito:** os glifos (`├──`, `↗`, `[wa]`), a
-arte ASCII do rodapé (o alinhamento depende da contagem de caracteres) e o link de
-pular navegação. Estrutura é código; conteúdo é planilha.
+**O que não migrou para a planilha, de propósito:** os glifos (`├──`, `↗`, `[wa]`), o
+login da ficha de operador (`p.netto` / `senha`, em `term-core.jsx` — é cenário, não
+protege nada), a placa NETTOTECH do rodapé e o link de pular navegação. Estrutura é
+código; conteúdo é planilha.
+
+**Campos opcionais da ficha de operador** (aba `config`): `ficha_funcao`, `ficha_base` e
+`ficha_status`. Sem eles, a ficha usa o 1º item de `cargo_chips`, `metabar_local` e
+"online".
 
 ---
 

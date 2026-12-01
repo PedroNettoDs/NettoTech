@@ -1,6 +1,8 @@
 /* ==========================================================
-   NETTOTECH — terminal CRT
-   Tubo de fósforo ciano frio, com âmbar como acento.
+   NETTOTECH — terminal CRT steampunk
+   Tubo de fósforo verde num gabinete de metal oxidado, com
+   retícula halftone, engrenagens e títulos de pôster.
+   Âmbar só na lâmpada indicadora.
    Regras: linhas de 1px em tom baixo, pouca caixa preenchida,
    acento só onde há ação ou identidade. O "CRT" (brilho,
    scanlines, vinheta, tremulação) mora em camadas fixas por
@@ -8,65 +10,80 @@
    ========================================================== */
 
 :root{
-  /* Paleta: 3 tons de fundo, 3 de tinta, 2 acentos. */
-  --bg:#03080c;--panel:#061018;--panel-2:#0a1822;
-  --line:#0f2731;--line-2:#1a4250;
-  --ink:#a9e4f2;--ink-dim:#79b8c8;--ink-faint:#4f8d9c;
-  /* Acento 1 = âmbar (ação/identidade). Acento 2 = ciano vivo (status). */
-  --acc:#ffb641;--acc-2:#4fd8f2;
+  /* Paleta: 3 tons de fundo, 3 de tinta, 2 acentos — tudo fósforo verde. */
+  --bg:#020905;--panel:#04110a;--panel-2:#08190f;
+  --line:#0f2d19;--line-2:#1d5530;
+  --ink:#a8f5b8;--ink-dim:#74d08a;--ink-faint:#4fa566;
+  /* Acento 1 = verde de fósforo vivo (ação/identidade). Acento 2 = realce quase branco (status). */
+  --acc:#3dff6e;--acc-2:#d2ffdb;
   /* fundo suave de hover/ativo — no lugar do bloco sólido */
-  --tint:rgba(255,182,65,.10);--tint-2:rgba(79,216,242,.06);
+  --tint:rgba(61,255,110,.10);--tint-2:rgba(61,255,110,.05);
   --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
   --crt:'VT323',var(--mono);
+  /* títulos de pôster: grotesca condensada, como nos posts */
+  --display:'Anton','Oswald','Impact','Arial Narrow',sans-serif;
   --ch:1ch;
   /* 1140 = 1100 de conteúdo + 20px de padding de cada lado */
   --maxw:1140px;
   /* --- CRT --- */
-  --glow:0 0 1px rgba(150,228,250,.35),0 0 9px rgba(70,190,235,.26);
-  --glow-acc:0 0 1px rgba(255,196,100,.5),0 0 10px rgba(255,160,50,.38);
-  --glow-box:0 0 10px rgba(255,170,60,.45);
+  --glow:0 0 1px rgba(150,255,175,.35),0 0 9px rgba(61,255,110,.22);
+  --glow-acc:0 0 1px rgba(150,255,175,.55),0 0 10px rgba(61,255,110,.42);
+  --glow-box:0 0 10px rgba(61,255,110,.45);
   --scan:rgba(0,0,0,.32);
   --vignette:rgba(0,0,0,.62);
-  --bezel:#000;
-  --roll:rgba(120,220,255,.045);
-  --overlay:rgba(2,6,9,.93);
+  --roll:rgba(120,255,150,.045);
+  --overlay:rgba(1,6,3,.93);
   /* brilho dos nós no canvas do grafo (px) */
   --canvas-glow:9;
-  /* cores das categorias do grafo (variante escura) */
-  --cat-so:#ffb641;   --cat-rede:#4fd8f2; --cat-cloud:#7ee8c4; --cat-devops:#6fa8ff;
-  --cat-lang:#e6d58a; --cat-obs:#ff8f6b;  --cat-ia:#b9a3ff;    --cat-proc:#8fb0ba;
+  /* --- gabinete steampunk --- */
+  --frame:14px;                  /* espessura da moldura de metal */
+  --bezel:#b3ad94;               /* metal bege oxidado (é o box-shadow do vidro) */
+  --metal:#b3ad94;--metal-2:#8e8970;--metal-3:#5d5a48;
+  --rivet:#e2ddc6;--rust:rgba(122,70,30,.55);
+  --lamp:#ffb641;
+  /* retícula halftone: pontos do fundo e da vinheta de pontos */
+  --ht-dot:rgba(61,255,110,.06);--ht-edge:rgba(0,0,0,.55);
+  /* engrenagens no fundo */
+  --gear:#06170c;--gear-line:#1d5530;
+  /* títulos de pôster: caixa cheia + pedaço invertido */
+  --pt-bg:#3dff6e;--pt-ink:#020905;--pt-inv-bg:#020905;--pt-inv-ink:#3dff6e;--pt-inv-line:#3dff6e;
+  /* cores das categorias do grafo (variante escura) — é dado, então seguem distintas */
+  --cat-so:#3dff6e;   --cat-rede:#3fd6c6; --cat-cloud:#b4f05a; --cat-devops:#6fb6ff;
+  --cat-lang:#e8d46a; --cat-obs:#ff9a6b;  --cat-ia:#c0a6ff;    --cat-proc:#8fb39a;
 }
 
 /* ==========================================================
-   TEMA CLARO — o mesmo tubo CRT, com "luz noturna" de tela a 2800K.
-   A base é papel verde-água com tinta petróleo; por cima de TUDO
-   vai um filtro multiplicativo na cor de 2800K (#ffaa5f), igual ao
-   modo noturno do sistema: corta azul e verde, aquece a página
-   inteira — texto, imagens, grafo e busto. As cores abaixo são
-   ANTES do filtro e foram ajustadas para passar 4.5:1 DEPOIS dele.
+   TEMA CLARO — o pôster. Papel verde-claro reticulado com tinta
+   preta, como os posts: o mesmo tubo CRT por cima, o gabinete
+   vira ferro escuro (canos e engrenagens) e o brilho some.
    ========================================================== */
 :root[data-theme="light"]{
-  --bg:#ecf1ef;--panel:#f6f9f8;--panel-2:#e0e9e6;
-  --line:#cbd9d5;--line-2:#a3bbb5;
-  --ink:#0e3640;--ink-dim:#30545d;--ink-faint:#365860;
-  --acc:#6a2c00;--acc-2:#075d6c;
-  --tint:rgba(106,44,0,.08);--tint-2:rgba(7,93,108,.06);
-  --glow:0 0 1px rgba(14,54,64,.35),0 0 7px rgba(14,54,64,.16);
-  --glow-acc:0 0 1px rgba(106,44,0,.4),0 0 8px rgba(106,44,0,.2);
-  --glow-box:0 0 8px rgba(106,44,0,.35);
-  --scan:rgba(0,0,0,.11);
-  --vignette:rgba(40,20,0,.42);
-  --bezel:#0b0805;
-  --roll:rgba(255,255,255,.3);
-  --overlay:rgba(236,241,239,.94);
-  --canvas-glow:4;
-  --cat-so:#7a3800;   --cat-rede:#075d6c; --cat-cloud:#1d6e57; --cat-devops:#2f58a8;
-  --cat-lang:#5c4a06; --cat-obs:#82301c;  --cat-ia:#6046b0;    --cat-proc:#3f5b62;
+  --bg:#93e6a1;--panel:#a6eeb3;--panel-2:#82d894;
+  --line:#4b8f5a;--line-2:#0c2414;
+  --ink:#030a05;--ink-dim:#123a1d;--ink-faint:#24592f;
+  --acc:#003b12;--acc-2:#0b3d18;
+  --tint:rgba(0,0,0,.08);--tint-2:rgba(0,0,0,.05);
+  --glow:0 0 0 transparent;
+  --glow-acc:0 0 0 transparent;
+  --glow-box:0 0 0 transparent;
+  --scan:rgba(0,0,0,.07);
+  --vignette:rgba(0,22,6,.5);
+  --roll:rgba(255,255,255,.22);
+  --overlay:rgba(147,230,161,.95);
+  --canvas-glow:0;
+  --bezel:#2b2b25;
+  --metal:#2b2b25;--metal-2:#1d1d19;--metal-3:#121210;
+  --rivet:#6f6d5e;--rust:rgba(110,70,30,.5);
+  --ht-dot:rgba(0,0,0,.13);--ht-edge:rgba(0,0,0,.6);
+  --gear:rgba(3,10,5,.16);--gear-line:rgba(3,10,5,.35);
+  --pt-bg:#030a05;--pt-ink:#a6eeb3;--pt-inv-bg:#a6eeb3;--pt-inv-ink:#030a05;--pt-inv-line:#030a05;
+  --cat-so:#0a5a1f;   --cat-rede:#0b5d66; --cat-cloud:#3f6b0c; --cat-devops:#1d4f9a;
+  --cat-lang:#6b5300; --cat-obs:#8a3414;  --cat-ia:#5236a0;    --cat-proc:#2f4a38;
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:56px;-webkit-text-size-adjust:100%;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.7 var(--mono);letter-spacing:0;text-wrap:pretty;text-shadow:var(--glow)}
+body{margin:0;background:var(--bg) radial-gradient(circle,var(--ht-dot) 0 1.1px,transparent 1.6px) 0 0/5px 5px;color:var(--ink);font:400 14px/1.7 var(--mono);letter-spacing:0;text-wrap:pretty;text-shadow:var(--glow)}
 
 /* Chuva de caracteres no fundo (matrix-bg.js cria o canvas).
    z-index 0 e o conteúdo em 1: `z-index:-1` ficaria ATRÁS do fundo
@@ -79,9 +96,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.7 var(--mono
    ::before  vinheta + cantos arredondados do vidro
    ::after   scanlines, com tremulação leve
    html::after  faixa de refresh descendo devagar */
-body::before{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;border-radius:26px/22px;
+body::before{content:"";position:fixed;inset:var(--frame);z-index:9998;pointer-events:none;border-radius:26px/22px;
   background:radial-gradient(ellipse 115% 100% at 50% 50%,transparent 60%,var(--vignette) 100%);
-  box-shadow:0 0 0 80px var(--bezel),inset 0 0 70px var(--vignette)}
+  /* o vidro fica DENTRO do gabinete: o box-shadow largo é o metal em volta */
+  box-shadow:0 0 0 2px var(--metal-3),0 0 0 80px var(--bezel),inset 0 0 70px var(--vignette)}
 body::after{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;
   background:repeating-linear-gradient(0deg,var(--scan) 0 1px,transparent 1px 3px);
   animation:flicker 5s infinite}
@@ -90,11 +108,19 @@ html::after{content:"";position:fixed;left:0;right:0;top:0;height:22vh;z-index:9
   transform:translateY(-25vh);animation:roll 9s linear infinite}
 @keyframes flicker{0%,100%{opacity:1}4%{opacity:.78}5%{opacity:1}41%{opacity:.92}42%{opacity:1}73%{opacity:.86}74%{opacity:1}}
 @keyframes roll{to{transform:translateY(125vh)}}
-/* luz noturna 2800K: multiplica a tela inteira (inclusive o tubo e o modal) */
-:root[data-theme="light"]::before{content:"";position:fixed;inset:0;z-index:10000;pointer-events:none;
-  background:#ffaa5f;mix-blend-mode:multiply}
+/* Gabinete: rebites nas laterais e ferrugem reticulada só sobre a moldura.
+   A máscara recorta a camada inteira para a faixa de --frame em volta. */
+html::before{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background:
+    radial-gradient(circle,var(--rivet) 0 1.6px,var(--metal-3) 2px 2.6px,transparent 3px) left calc(var(--frame)/2 - 6px) top 40px/12px 96px repeat-y,
+    radial-gradient(circle,var(--rivet) 0 1.6px,var(--metal-3) 2px 2.6px,transparent 3px) right calc(var(--frame)/2 - 6px) top 40px/12px 96px repeat-y,
+    radial-gradient(circle,var(--rust) 0 .9px,transparent 1.3px) 0 0/4px 4px;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% var(--frame) no-repeat,linear-gradient(#000 0 0) bottom/100% var(--frame) no-repeat,
+    linear-gradient(#000 0 0) left/var(--frame) 100% no-repeat,linear-gradient(#000 0 0) right/var(--frame) 100% no-repeat;
+          mask:linear-gradient(#000 0 0) top/100% var(--frame) no-repeat,linear-gradient(#000 0 0) bottom/100% var(--frame) no-repeat,
+    linear-gradient(#000 0 0) left/var(--frame) 100% no-repeat,linear-gradient(#000 0 0) right/var(--frame) 100% no-repeat}
 @media (prefers-reduced-motion:reduce){body::after{animation:none}html::after{display:none}}
-@media (max-width:760px){body::before{border-radius:14px/12px}}
+@media (max-width:760px){:root{--frame:6px}body::before{border-radius:14px/12px}html::before{background:radial-gradient(circle,var(--rust) 0 .9px,transparent 1.3px) 0 0/4px 4px}}
 
 a{color:var(--acc);text-decoration:none;border-bottom:1px solid transparent;text-shadow:var(--glow-acc)}
 a:hover,a:focus-visible{background:var(--tint);border-bottom-color:var(--acc)}
@@ -104,8 +130,9 @@ img{max-width:100%;display:block}
 button{font:inherit;color:inherit;text-shadow:inherit}
 
 /* Fósforo monocromático: fotos e logos viram ciano, cor real no hover */
-:root{--phosphor:grayscale(1) sepia(1) saturate(2.4) hue-rotate(150deg) brightness(.8) contrast(1.08)}
-:root[data-theme="light"]{--phosphor:grayscale(1) sepia(.6) saturate(1.6) hue-rotate(150deg) brightness(.92) contrast(1.05)}
+:root{--phosphor:grayscale(1) sepia(1) saturate(3) hue-rotate(92deg) brightness(.82) contrast(1.15)}
+/* no pôster a foto vira tinta preta sobre o papel verde (multiply no wrapper) */
+:root[data-theme="light"]{--phosphor:grayscale(1) contrast(1.35) brightness(1.05)}
 
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
 .mono-dim{color:var(--ink-dim)}
@@ -143,9 +170,11 @@ button{font:inherit;color:inherit;text-shadow:inherit}
 /* ---------- Divisória de seção ---------- */
 .sec{padding:64px 0 0}
 .sec:last-of-type{padding-bottom:28px}
-.sechead{display:flex;align-items:center;gap:12px;margin:0 0 8px}
-.sechead .idx{color:var(--acc);font-size:13px;white-space:nowrap;text-shadow:var(--glow-acc)}
-.sechead h2{margin:0;font:400 16px/1.2 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.sechead{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.sechead .idx{color:var(--acc);font-size:13px;white-space:nowrap;text-shadow:var(--glow-acc);align-self:flex-start}
+.sechead h2{margin:0;font:400 clamp(28px,4.4vw,40px)/.95 var(--display);letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;display:flex;text-shadow:none}
+.sechead h2 .pt{display:inline-block;padding:.07em .16em .03em;background:var(--pt-bg);color:var(--pt-ink);box-shadow:var(--glow-box)}
+.sechead h2 .pt.inv{background:var(--pt-inv-bg);color:var(--pt-inv-ink);outline:2px solid var(--pt-inv-line);outline-offset:-2px;transform:translate(-2px,.12em) rotate(-.8deg);box-shadow:none;text-shadow:var(--glow-acc)}
 .sechead .rule{flex:1;height:0;border-top:1px solid var(--line);min-width:12px}
 .sechead .rule-end{color:var(--line-2);font-size:12px;text-shadow:none}
 .secnote{margin:0 0 22px;color:var(--ink-dim);font-size:13px;max-width:68ch}
@@ -154,8 +183,8 @@ button{font:inherit;color:inherit;text-shadow:inherit}
 .panel{border:1px solid var(--line);background:var(--panel)}
 .panel-hd{display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid var(--line);background:transparent;font-size:12px;color:var(--ink-faint);flex-wrap:wrap}
 .panel-hd .dot{width:7px;height:7px;border:1px solid var(--line-2);flex:none}
-.panel-hd .dot.on{background:var(--acc-2);border-color:var(--acc-2);box-shadow:0 0 8px rgba(79,216,242,.55)}
-:root[data-theme="light"] .panel-hd .dot.on{box-shadow:0 0 6px rgba(7,93,108,.45)}
+.panel-hd .dot.on{background:var(--acc-2);border-color:var(--acc-2);box-shadow:0 0 8px rgba(61,255,110,.55)}
+:root[data-theme="light"] .panel-hd .dot.on{box-shadow:none}
 .panel-bd{padding:20px}
 
 /* ---------- Card de entrada ---------- */
@@ -164,13 +193,10 @@ button{font:inherit;color:inherit;text-shadow:inherit}
 .entry-side{border-left:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:16px}
 .prompt{font-size:13px;color:var(--ink-dim);margin:0 0 12px}
 .prompt .p{color:var(--acc-2)}
-/* aberração cromática leve só no nome — o único lugar onde ela cabe */
-.name{margin:0;font:600 clamp(30px,7vw,52px)/1 var(--mono);letter-spacing:-.01em;color:var(--ink);
-  text-shadow:-1.5px 0 rgba(255,70,110,.28),1.5px 0 rgba(60,210,255,.32),0 0 18px rgba(80,200,240,.35)}
-.name em{font-style:normal;color:var(--acc);
-  text-shadow:-1.5px 0 rgba(255,70,110,.3),1.5px 0 rgba(60,210,255,.25),0 0 18px rgba(255,160,50,.5)}
-:root[data-theme="light"] .name{text-shadow:-1px 0 rgba(255,60,90,.35),1px 0 rgba(40,160,220,.35),0 0 10px rgba(14,54,64,.25)}
-:root[data-theme="light"] .name em{text-shadow:-1px 0 rgba(255,60,90,.3),1px 0 rgba(40,160,220,.3),0 0 12px rgba(106,44,0,.3)}
+/* Nome em pôster: PEDRO numa caixa cheia, NETTO no pedaço invertido */
+.name{margin:6px 0 0;font:400 clamp(44px,8vw,78px)/.92 var(--display);letter-spacing:.01em;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:0;text-shadow:none}
+.name>span,.name em{display:inline-block;padding:.06em .14em .02em;background:var(--pt-bg);color:var(--pt-ink);font-style:normal;box-shadow:var(--glow-box)}
+.name em{background:var(--pt-inv-bg);color:var(--pt-inv-ink);outline:2px solid var(--pt-inv-line);outline-offset:-2px;transform:translate(-2px,.1em) rotate(-.8deg);box-shadow:none;text-shadow:var(--glow-acc)}
 .role{margin:12px 0 0;font-size:12.5px;color:var(--ink-dim);letter-spacing:.04em;display:flex;flex-wrap:wrap}
 /* separador no FIM de cada item: quando quebra linha, o "·" fica no fim,
    não começando a linha de baixo */
@@ -198,8 +224,9 @@ button{font:inherit;color:inherit;text-shadow:inherit}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0}
 .btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;font-size:12.5px;border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
 .btn:hover,.btn:focus-visible{background:var(--tint);border-color:var(--acc);color:var(--acc);text-shadow:var(--glow-acc)}
-.btn-acc{border-color:var(--acc);color:var(--acc);text-shadow:var(--glow-acc);box-shadow:inset 0 0 12px rgba(255,170,60,.08)}
-:root[data-theme="light"] .btn-acc{box-shadow:inset 0 0 10px rgba(106,44,0,.08)}
+.btn-acc{border-color:var(--acc);color:var(--acc);text-shadow:var(--glow-acc);box-shadow:inset 0 0 12px rgba(61,255,110,.08)}
+:root[data-theme="light"] .btn-acc{background:var(--pt-bg);color:var(--pt-ink);border-color:var(--pt-bg);box-shadow:none}
+:root[data-theme="light"] .btn-acc:hover,:root[data-theme="light"] .btn-acc:focus-visible{background:var(--pt-inv-bg);color:var(--pt-inv-ink)}
 .btn .g{color:var(--ink-faint)}
 .btn:hover .g,.btn:focus-visible .g,.btn-acc .g{color:var(--acc)}
 
@@ -208,11 +235,13 @@ button{font:inherit;color:inherit;text-shadow:inherit}
 .bust-wrap::before{content:"";position:absolute;inset:0;opacity:.6;background-image:linear-gradient(45deg,var(--panel-2) 25%,transparent 25% 75%,var(--panel-2) 75%),linear-gradient(45deg,var(--panel-2) 25%,transparent 25% 75%,var(--panel-2) 75%);background-size:4px 4px;background-position:0 0,2px 2px}
 .bust-plinth{position:relative;aspect-ratio:4/5}
 .bust-img,.bust-3d{position:absolute;inset:0;width:100%;height:100%}
-.bust-img{object-fit:contain;filter:grayscale(1) sepia(1) saturate(2.4) hue-rotate(150deg) brightness(.66) contrast(1.12);transition:filter .3s}
+.bust-img{object-fit:contain;filter:grayscale(1) sepia(1) saturate(3) hue-rotate(92deg) brightness(.66) contrast(1.15);transition:filter .3s}
 /* a foto tem fundo claro: a vinheta afunda as bordas no vidro */
-.bust-plinth::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 72% 68% at 50% 46%,transparent 52%,rgba(3,8,12,.88) 100%)}
+.bust-plinth::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,transparent 0 1px,rgba(2,9,5,.5) 1.4px) 0 0/4px 4px,
+             radial-gradient(ellipse 72% 68% at 50% 46%,transparent 52%,rgba(2,9,5,.9) 100%)}
 .bust-wrap:hover .bust-img{filter:grayscale(.3) contrast(1.05)}
-.bust-3d{background:transparent;--poster-color:transparent;filter:grayscale(1) sepia(1) saturate(2.4) hue-rotate(150deg) brightness(.85) contrast(1.1);transition:filter .3s}
+.bust-3d{background:transparent;--poster-color:transparent;filter:grayscale(1) sepia(1) saturate(3) hue-rotate(92deg) brightness(.85) contrast(1.15);transition:filter .3s}
 .bust-wrap:hover .bust-3d{filter:none}
 .bust-plinth{cursor:zoom-in}
 .bust-cap{font-size:11.5px;color:var(--ink-faint);padding:5px 8px;border-top:1px solid var(--line);position:relative;background:transparent}
@@ -223,12 +252,14 @@ button.bust-cap:hover,button.bust-cap:focus-visible{color:var(--acc)}
 button.bust-cap:hover .amp,button.bust-cap:focus-visible .amp{color:var(--acc)}
 /* O busto é mármore claro: sobre papel claro ele sumiria. A moldura
    continua escura nos dois temas — é uma vitrine, não um card. */
-:root[data-theme="light"] .bust-wrap{background:#06121a;border-color:var(--line-2)}
-:root[data-theme="light"] .bust-wrap::before{background-image:linear-gradient(45deg,#0c1d28 25%,transparent 25% 75%,#0c1d28 75%),linear-gradient(45deg,#0c1d28 25%,transparent 25% 75%,#0c1d28 75%)}
-:root[data-theme="light"] .bust-cap{color:#79b8c8;background:#06121a}
-:root[data-theme="light"] button.bust-cap .amp{color:#79b8c8}
+:root[data-theme="light"] .bust-wrap{background:#04110a;border-color:var(--line-2)}
+:root[data-theme="light"] .bust-wrap::before{background-image:linear-gradient(45deg,#08190f 25%,transparent 25% 75%,#08190f 75%),linear-gradient(45deg,#08190f 25%,transparent 25% 75%,#08190f 75%)}
+:root[data-theme="light"] .bust-cap{color:#74d08a;background:#04110a}
+:root[data-theme="light"] button.bust-cap .amp{color:#74d08a}
+/* o busto continua em fósforo verde mesmo no pôster: é uma vitrine de tubo */
+:root[data-theme="light"] .bust-3d{filter:grayscale(1) sepia(1) saturate(3) hue-rotate(92deg) brightness(.85) contrast(1.15)}
 :root[data-theme="light"] button.bust-cap:hover,:root[data-theme="light"] button.bust-cap:focus-visible,
-:root[data-theme="light"] button.bust-cap:hover .amp,:root[data-theme="light"] button.bust-cap:focus-visible .amp{color:#ffb641}
+:root[data-theme="light"] button.bust-cap:hover .amp,:root[data-theme="light"] button.bust-cap:focus-visible .amp{color:#3dff6e}
 
 /* ---------- Hobbies: árvore de diretórios ---------- */
 .tree{margin:0}
@@ -380,7 +411,6 @@ button.bust-cap:hover .amp,button.bust-cap:focus-visible .amp{color:var(--acc)}
 .foot{margin:64px 0 0;border-top:1px solid var(--line);background:transparent}
 .foot-in{max-width:var(--maxw);margin:0 auto;padding:18px 20px;display:flex;gap:14px 24px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink-faint)}
 .foot-in .sig{color:var(--ink-dim)}
-.ascii{font-size:11px;line-height:1.1;color:var(--line-2);white-space:pre;overflow-x:auto;margin:0;text-shadow:none}
 
 /* ---------- Modal de imagem ---------- */
 .imodal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px}
@@ -470,7 +500,7 @@ a.more{display:inline-block}          /* .more só existia como <button> */
   .sk-toolbar .filters::-webkit-scrollbar{display:none}
   .filt{flex:none;padding:6px 10px}
   .sec{padding-top:52px}
-  .sechead h2{font-size:15px;letter-spacing:.14em}
+  .sechead h2{font-size:28px}
   .cert{grid-template-columns:36px 1fr;gap:10px}
   .cert-badge{width:36px;height:36px}
   .cert-v{grid-column:1/-1;padding-left:46px}
@@ -498,3 +528,156 @@ a.more{display:inline-block}          /* .more só existia como <button> */
   .tab{padding:5px 6px;font-size:10.5px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* ==========================================================
+   STEAMPUNK — peças do gabinete, ficha de operador, engrenagens
+   ========================================================== */
+
+/* a barra de topo encosta na moldura, não no topo da janela */
+.topbar{top:var(--frame)}
+html{scroll-padding-top:calc(56px + var(--frame))}
+
+/* Lâmpada indicadora: o único âmbar da página. Respira devagar. */
+.lampada{flex:none;width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#fff4cf 0 18%,var(--lamp) 46%,#9a5200 100%);
+  box-shadow:0 0 0 2px var(--metal-3),0 0 0 3px var(--metal-2),0 0 12px rgba(255,182,65,.75);
+  animation:respira 3.2s ease-in-out infinite}
+@keyframes respira{50%{box-shadow:0 0 0 2px var(--metal-3),0 0 0 3px var(--metal-2),0 0 5px rgba(255,182,65,.45)}}
+
+/* Chave de alavanca (tema): base de metal, haste que tomba para o lado do tema */
+.theme-toggle.chave{gap:7px;text-transform:lowercase}
+.theme-toggle.chave .on{color:var(--acc);text-shadow:var(--glow-acc)}
+.theme-toggle.chave .sep{color:var(--ink-faint)}
+.alavanca{position:relative;flex:none;width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,var(--rivet) 0 22%,var(--metal) 40%,var(--metal-3) 100%);
+  box-shadow:0 0 0 1px var(--metal-3)}
+.alavanca i{position:absolute;left:50%;bottom:50%;width:3px;height:13px;margin-left:-1.5px;border-radius:2px;
+  background:linear-gradient(90deg,var(--metal-2),var(--rivet) 50%,var(--metal-2));transform-origin:50% 100%;
+  transform:rotate(-32deg);transition:transform .25s}
+.alavanca.light i{transform:rotate(32deg)}
+.alavanca i::after{content:"";position:absolute;top:-4px;left:-2px;width:7px;height:7px;border-radius:50%;background:var(--metal-3)}
+
+/* Manômetro do contador */
+.manometro{width:40px;height:25px;flex:none;overflow:visible}
+.manometro .m-arco{fill:none;stroke:var(--line-2);stroke-width:1.5}
+.manometro .m-marcas line{stroke:var(--ink-faint);stroke-width:1}
+.manometro .m-ponteiro{stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;transition:transform .6s}
+.manometro .m-eixo{fill:var(--metal);stroke:var(--metal-3)}
+
+/* Ficha de operador */
+.ficha{margin:0 0 22px;padding:0 0 22px;border-bottom:1px solid var(--line)}
+.ficha-hd{margin:0;font:400 30px/1 var(--crt);letter-spacing:.03em;color:var(--acc);text-shadow:var(--glow-acc)}
+.ficha-sub{margin:6px 0 18px;min-height:1.1em;font:400 21px/1.1 var(--crt);letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
+.ficha-grid{display:grid;grid-template-columns:172px 1fr;gap:22px;align-items:start}
+.ficha-foto{display:block;width:100%;padding:0;border:1px solid var(--acc);background:var(--bg);cursor:zoom-in;box-shadow:var(--glow-box);font:inherit;color:inherit;text-align:left;text-shadow:inherit}
+.ficha-foto img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:52% 18%;filter:brightness(.88);transition:filter .3s}
+.ficha-foto:hover img,.ficha-foto:focus-visible img{filter:brightness(1.05)}
+.ficha-id{display:block;padding:4px 8px 3px;border-top:1px solid var(--acc);font:400 18px/1 var(--crt);letter-spacing:.06em;color:var(--acc)}
+.ficha-dados{margin:2px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font:400 22px/1.1 var(--crt);text-transform:uppercase;letter-spacing:.03em}
+.ficha-dados dt{color:var(--ink-dim)}
+.ficha-dados dd{margin:0;color:var(--ink);min-width:0}
+.status-on{color:var(--acc)!important;text-shadow:var(--glow-acc)}
+.status-on::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:1px;background:var(--acc);box-shadow:var(--glow-box);animation:blink 1.6s steps(1) infinite}
+/* no pôster a foto vira tinta: cinza + multiplica sobre o papel verde */
+:root[data-theme="light"] .ficha-foto{background:transparent;border-color:var(--ink)}
+:root[data-theme="light"] .ficha-foto img{filter:grayscale(1) contrast(1.25);mix-blend-mode:multiply}
+:root[data-theme="light"] .ficha-id{border-top-color:var(--ink);color:var(--ink)}
+
+/* Engrenagens nos cantos, atrás do conteúdo */
+.engrenagens{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.engr{position:absolute;display:block}
+.engr path{fill:var(--gear);stroke:var(--gear-line);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.engr .aro{fill:none;stroke:var(--gear-line);stroke-width:1;vector-effect:non-scaling-stroke}
+.engr.horario{animation:gira 90s linear infinite}
+.engr.anti{animation:gira 90s linear infinite reverse}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (max-width:760px){.engr.g-a,.engr.g-c{opacity:.6}.engr.g-b,.engr.g-d{display:none}}
+@media (prefers-reduced-motion:reduce){.engr,.lampada,.status-on::before{animation:none}}
+
+/* Vinheta de pontos: a retícula engrossa nas bordas da tela, como nos pôsteres */
+#root::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(circle,var(--ht-edge) 0 1.3px,transparent 1.8px) 0 0/6px 6px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 45%,transparent 55%,#000 100%);
+          mask-image:radial-gradient(ellipse 80% 75% at 50% 45%,transparent 55%,#000 100%)}
+
+/* Placa de metal do rodapé, como a do gabinete */
+.placa{display:inline-block;padding:5px 18px 4px;font:400 19px/1 var(--display);letter-spacing:.12em;color:var(--metal-3);
+  background:radial-gradient(circle,var(--metal-3) 0 1.6px,transparent 2px) 6px 50%/calc(100% - 12px) 100% no-repeat,
+             radial-gradient(circle,var(--metal-3) 0 1.6px,transparent 2px) calc(100% - 6px) 50%/12px 100% no-repeat,
+             var(--metal);
+  border:1px solid var(--metal-3);box-shadow:inset 0 1px 0 var(--rivet);text-shadow:0 1px 0 var(--rivet)}
+:root[data-theme="light"] .placa{color:#cfcab2;text-shadow:0 -1px 0 #000}
+
+/* Pôster: painéis com a mesma retícula do papel */
+:root[data-theme="light"] .panel,:root[data-theme="light"] .proj,:root[data-theme="light"] .cert-list,
+:root[data-theme="light"] .graph-wrap,:root[data-theme="light"] .sk-list,:root[data-theme="light"] .sk-detail{
+  background:var(--panel) radial-gradient(circle,rgba(0,0,0,.07) 0 1px,transparent 1.5px) 0 0/4px 4px;border-color:var(--ink)}
+
+@media (max-width:760px){
+  .ficha-grid{grid-template-columns:118px 1fr;gap:14px}
+  .ficha-hd{font-size:25px}
+  .ficha-sub{font-size:17px}
+  .ficha-dados{font-size:17px;gap:3px 8px}
+  .theme-toggle.chave .sep,.theme-toggle.chave span:not(.on):not(.alavanca){display:none}
+}
+@media (max-width:420px){
+  .ficha-grid{grid-template-columns:1fr}
+  .ficha-foto{max-width:220px}
+}
+
+/* a barra fixa fica a --frame do topo: o conteúdo começa abaixo da moldura,
+   senão a topbar (sticky) cobriria a meta bar já no carregamento */
+#root{padding-top:var(--frame);padding-bottom:var(--frame)}
+@media (min-width:761px){
+  .topbar-row{gap:12px;flex-wrap:nowrap}
+  .nav{flex-wrap:nowrap}
+  .nav a{padding:2px 5px;font-size:12.5px}
+  .theme-toggle.chave{flex:none}
+}
+@media (min-width:761px) and (max-width:1100px){
+  .topbar-row{flex-wrap:wrap}
+  .nav{flex-wrap:wrap}
+}
+:root[data-theme="light"] .btn-acc .g{color:inherit}
+
+/* ---------- Ficha trancada: login de brincadeira + post-it ---------- */
+.ficha{position:relative}
+.ficha-grid:focus{outline:none}
+.ficha-grid:focus-visible{outline:1px solid var(--acc);outline-offset:6px}
+/* post-it logo depois do formulário, longe da coluna do busto */
+.ficha-login{display:grid;grid-template-columns:minmax(0,340px) auto;justify-content:start;gap:40px;align-items:start}
+.login{display:grid;gap:10px;max-width:420px}
+.login-campo{display:grid;grid-template-columns:9ch minmax(0,1fr);align-items:baseline;gap:10px;font:400 22px/1.1 var(--crt);text-transform:uppercase;letter-spacing:.03em;color:var(--ink-dim)}
+.login-campo input{width:100%;min-width:0;padding:2px 2px 3px;border:0;border-bottom:1px solid var(--line-2);border-radius:0;background:transparent;
+  color:var(--acc);font:400 22px/1.1 var(--crt);letter-spacing:.06em;caret-color:var(--acc);text-shadow:var(--glow-acc)}
+.login-campo input:focus{outline:none;border-bottom-color:var(--acc)}
+.login-campo input:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
+.login-acoes{margin:6px 0 0;padding-left:calc(9ch + 10px)}
+.login-acoes .btn{min-width:120px;justify-content:center}
+.login-acoes .btn:disabled{opacity:.6;cursor:progress}
+.login-msg{margin:0;min-height:1.2em;font:400 19px/1.15 var(--crt);letter-spacing:.03em;color:var(--ink-dim);text-transform:uppercase}
+.login-msg.negado{color:var(--acc);text-shadow:var(--glow-acc)}
+.ficha-sair{margin:14px 0 0;padding:2px 0;border:0;border-bottom:1px solid var(--line-2);background:transparent;color:var(--ink-faint);font:400 17px/1.1 var(--crt);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.ficha-sair:hover,.ficha-sair:focus-visible{color:var(--acc);border-bottom-color:var(--acc)}
+
+/* Post-it: papel amarelo colado com fita, torto, sombra dura (sem blur) */
+.postit{position:relative;display:grid;align-content:start;gap:2px;width:178px;min-height:150px;margin:-4px 0 0;padding:22px 14px 14px;
+  border:0;background:#f2df82;color:#2a2310;text-align:left;cursor:pointer;transform:rotate(3.5deg);
+  box-shadow:3px 4px 0 rgba(0,0,0,.45);font:500 21px/1.15 'Caveat','Comic Sans MS',cursive;text-shadow:none;transition:transform .2s}
+.postit::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:20px;margin-left:-37px;background:rgba(255,255,255,.45);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transform:rotate(-4deg)}
+.postit::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;border-width:0 0 16px 16px;border-color:transparent transparent #d9c360 transparent}
+.postit:hover,.postit:focus-visible{transform:rotate(1deg) translateY(-2px)}
+.postit:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.postit .pi-linha{display:block}
+.postit b{font-weight:700;border-bottom:2px solid rgba(42,35,16,.5)}
+.postit .pi-dica{display:block;margin-top:6px;font-size:16px;color:#5c4f22}
+.postit.aberto{transform:rotate(-2deg)}
+@media (prefers-reduced-motion:reduce){.postit{transition:none}}
+@media (max-width:760px){
+  .ficha-login{grid-template-columns:1fr}
+  .postit{justify-self:end;margin:4px 8px 6px 0;width:170px;min-height:128px}
+  .login-campo{font-size:19px;grid-template-columns:8ch minmax(0,1fr)}
+  .login-campo input{font-size:19px}
+  .login-acoes{padding-left:0}
+}
